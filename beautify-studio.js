@@ -1,5 +1,5 @@
 /**
- * 美化工作台（真·融合一体版 · 恢复v64原生主题切换逻辑 + 全量备份完整打包背景图文件 v67）
+ * 美化工作台（真·融合一体版 · 全量导出优先从服务端直读完整主题JSON防止丢失CSS v68）
  * 入口：酒馆魔棒菜单 -> 「美化工作台」（自带悬浮球、拖拽缩放、日夜间切换）
  * 侧边栏 6 大融合页面：
  * 1. CSS（代码高亮、自动补全、快捷符号、撤回/重做/重置）
@@ -68,7 +68,7 @@
   'use strict';
 
   // ========== 常量定义 ==========
-  const STUDIO_VERSION = 'v67';
+  const STUDIO_VERSION = 'v68';
   let hasShownVersionToast = false;
   function showStudioVersionToast(force = false) {
     if (!force && hasShownVersionToast) return;
@@ -344,7 +344,7 @@
   function injectBaseStyles(force = false) {
     const parentDoc = window.parent.document;
     let styleEl = parentDoc.getElementById(STYLE_ID);
-    if (styleEl && !force && styleEl.dataset.v67 === '1') return;
+    if (styleEl && !force && styleEl.dataset.v68 === '1') return;
 
     const styles = `
 
@@ -1373,7 +1373,7 @@
       styleEl.setAttribute('data-usb-ignore', '1');
       (parentDoc.head || parentDoc.documentElement).appendChild(styleEl);
     }
-    styleEl.dataset.v67 = '1';
+    styleEl.dataset.v68 = '1';
     styleEl.textContent = styles;
   }
 
@@ -1972,14 +1972,18 @@
                   });
               }
 
-              // 第 4 段：逐条流式写入全部 UI 主题（包含所有大美化，一个不漏）
+              // 第 4 段：逐条流式写入全部 UI 主题（优先直读服务端完整 JSON，确保包含完整 CSS）
+              let themeWithCssCount = 0;
               const themeApi = (window.parent || window).__USB_THEME_BACKUP_API__;
               if (themeApi && typeof themeApi.exportThemesChunked === 'function') {
                   await themeApi.exportThemesChunked(async (themeObj, idx, total) => {
+                      if (themeObj && typeof themeObj.custom_css === 'string' && themeObj.custom_css.trim().length > 0) {
+                          themeWithCssCount++;
+                      }
                       pushLine(JSON.stringify({ _usb_stream: 1, type: 'theme', data: themeObj }));
                       themeCount++;
                       if (idx % 5 === 0 || idx === total - 1) {
-                          setBackupStatus(`全量导出中：主题 ${idx + 1}/${total}（已打包 ${(totalBytes / (1024 * 1024)).toFixed(2)} MB）...`);
+                          setBackupStatus(`全量导出中：主题 ${idx + 1}/${total}（含CSS:${themeWithCssCount}，已打包 ${(totalBytes / (1024 * 1024)).toFixed(2)} MB）...`);
                       }
                       return true;
                   });
@@ -1990,8 +1994,8 @@
               blobParts.length = 0;
               triggerBlobDownload(finalBlob, 'BeautifyStudio_Full_Backup.json');
               const mbStr = (finalBlob.size / (1024 * 1024)).toFixed(2);
-              setBackupStatus(`单文件全量导出完成：${mbStr} MB · 含 ${thumbCount} 张缩略图 · ${bgFileCount} 张背景图 · ${themeCount} 个美化主题（方案/分组/绑定全含）`);
-              toastr.success(`单文件全量备份已导出（${mbStr} MB，含 ${bgFileCount} 张背景图 · ${themeCount} 个主题）`, '美化工作台');
+              setBackupStatus(`单文件全量导出完成：${mbStr} MB · 含 ${thumbCount} 张缩略图 · ${bgFileCount} 张背景图 · ${themeCount} 个主题（其中 ${themeWithCssCount} 个含完整 CSS）`);
+              toastr.success(`单文件全量备份已导出（${mbStr} MB，${themeCount} 个主题中 ${themeWithCssCount} 个含 CSS）`, '美化工作台');
           } catch (err) {
               setBackupStatus('全量导出失败，请重试或使用「轻量导出」');
               toastr.error('全量导出失败', '美化工作台');
@@ -6628,30 +6632,47 @@
           return await getAuthHeaders();
         },
         async exportThemesChunked(onTheme) {
-          let list = [];
+          const themeMap = new Map();
+          const mergeList = (arr) => {
+            if (!Array.isArray(arr)) return;
+            for (let i = 0; i < arr.length; i++) {
+              const t = arr[i];
+              if (!t || typeof t !== 'object') continue;
+              const name = extractThemeName(t);
+              if (!name) continue;
+              const prev = themeMap.get(name);
+              const prevCssLen = (prev && typeof prev.custom_css === 'string') ? prev.custom_css.length : 0;
+              const curCssLen = (typeof t.custom_css === 'string') ? t.custom_css.length : 0;
+              if (!prev || curCssLen > prevCssLen) {
+                themeMap.set(name, { ...t, name });
+              }
+            }
+          };
+
+          // 1. 优先从后端 /api/settings/get 直读磁盘完整 themes/*.json（确保包含完整 custom_css，不被前端精简）
+          try {
+            const headers = await getAuthHeaders();
+            const res = await stWin.fetch('/api/settings/get', {
+              method: 'POST',
+              headers,
+              credentials: 'same-origin',
+              body: '{}',
+            });
+            if (res.ok) {
+              const d = await res.json();
+              if (d && Array.isArray(d.themes)) mergeList(d.themes);
+            }
+          } catch (_) {}
+
+          // 2. 合并前端内存中的 power-user themes 与本地缓存（保留 custom_css 更完整的那一份）
           try {
             const mod = await getPowerUserModule();
-            if (mod && Array.isArray(mod.themes) && mod.themes.length) list = mod.themes.slice();
+            if (mod && Array.isArray(mod.themes)) mergeList(mod.themes);
           } catch (_) {}
-          if (!list.length && Array.isArray(stWin.themes) && stWin.themes.length) {
-            list = stWin.themes.slice();
-          }
-          // 兜底：若内存模块未暴露 themes 数组，仅在用户主动点全量导出时向后端拉取一次
-          if (!list.length) {
-            try {
-              const headers = await getAuthHeaders();
-              const res = await stWin.fetch('/api/settings/get', {
-                method: 'POST',
-                headers,
-                credentials: 'same-origin',
-                body: '{}',
-              });
-              if (res.ok) {
-                const d = await res.json();
-                if (d && Array.isArray(d.themes)) list = d.themes;
-              }
-            } catch (_) {}
-          }
+          if (Array.isArray(stWin.themes)) mergeList(stWin.themes);
+          if (localThemeDataCache.size > 0) mergeList(Array.from(localThemeDataCache.values()));
+
+          const list = Array.from(themeMap.values());
           for (let i = 0; i < list.length; i++) {
             const t = list[i];
             if (t && typeof t === 'object' && t.name) {
