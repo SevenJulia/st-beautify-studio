@@ -1,5 +1,5 @@
 /**
- * 美化工作台（真·融合一体版 · 图源分页首尾跳转与全量配置含CSS块分组方案导出导入 v62）
+ * 美化工作台（真·融合一体版 · 版本号弹窗提示版 v62.1）
  * 入口：酒馆魔棒菜单 -> 「美化工作台」（自带悬浮球、拖拽缩放、日夜间切换）
  * 侧边栏 6 大融合页面：
  * 1. CSS（代码高亮、自动补全、快捷符号、撤回/重做/重置）
@@ -68,6 +68,22 @@
   'use strict';
 
   // ========== 常量定义 ==========
+  const STUDIO_VERSION = 'v62.1';
+  let hasShownVersionToast = false;
+  function showStudioVersionToast(force = false) {
+    if (!force && hasShownVersionToast) return;
+    hasShownVersionToast = true;
+    try {
+      const pWin = window.parent || window;
+      const isCloud = typeof pWin.__USB_CLOUD_FORCE_UPDATE__ === 'function';
+      const modeText = isCloud ? 'GitHub 云端版' : '本地离线版';
+      const t = pWin.toastr || (typeof toastr !== 'undefined' ? toastr : null);
+      if (t && typeof t.info === 'function') {
+        t.info(`当前使用版本：${STUDIO_VERSION}（${modeText}）`, '美化工作台');
+      }
+    } catch (_) {}
+  }
+
   const BUTTON_ID = 'quick-css-ext-button';
   const OVERLAY_ID = 'quick-css-overlay';
   const PANEL_ID = 'quick-css-panel';
@@ -328,7 +344,7 @@
   function injectBaseStyles(force = false) {
     const parentDoc = window.parent.document;
     let styleEl = parentDoc.getElementById(STYLE_ID);
-    if (styleEl && !force && styleEl.dataset.v62 === '1') return;
+    if (styleEl && !force && styleEl.dataset.v62_1 === '1') return;
 
     const styles = `
 
@@ -1357,7 +1373,7 @@
       styleEl.setAttribute('data-usb-ignore', '1');
       (parentDoc.head || parentDoc.documentElement).appendChild(styleEl);
     }
-    styleEl.dataset.v62 = '1';
+    styleEl.dataset.v62_1 = '1';
     styleEl.textContent = styles;
   }
 
@@ -1381,7 +1397,7 @@
         <div class="panel-top-row">
           <div class="panel-title-area" style="min-width:0;flex:1;overflow:hidden;">
             <button id="${SIDEBAR_TOGGLE_BTN_ID}" title="菜单"><i class="fa-solid fa-bars"></i></button>
-            <span style="flex-shrink:0;">美化工作台</span>
+            <span style="flex-shrink:0;">美化工作台</span><span id="quick-css-version-badge" style="font-size:10.5px;font-weight:600;padding:1px 6px;border-radius:999px;background:rgba(79,140,255,0.2);color:#5c8cff;cursor:pointer;flex-shrink:0;margin-left:2px;" title="点击查看当前版本信息">${STUDIO_VERSION}</span>
             <span id="quick-css-active-theme" style="font-size:11.5px;font-weight:500;opacity:0.75;margin-left:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:46vw;" title="当前正在编辑的美化主题"></span>
           </div>
           <div class="panel-buttons">
@@ -4358,6 +4374,11 @@
         }, 100);
     });
 
+    parent$('#quick-css-version-badge').off('click').on('click', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      showStudioVersionToast(true);
+    });
     const toggleSidebar = () => { parent$('.panel-sidebar').toggleClass('open'); };
     parent$(`#${SIDEBAR_TOGGLE_BTN_ID}`).on('click', (e) => { e.stopPropagation(); toggleSidebar(); });
     parent$('.panel-sidebar-overlay').on('click', toggleSidebar);
@@ -4413,6 +4434,7 @@
         blurActiveInput();
         lastActiveThemeName = getActiveTavernThemeName();
         updateActiveThemeTitle(lastActiveThemeName);
+        showStudioVersionToast(false);
         initialSessionCss = getNativeCssText();
 
         const $drawer = parent$('.drawer-content:visible, #extensionsMenu:visible');

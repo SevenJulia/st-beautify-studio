@@ -1,7 +1,7 @@
 {
-  "version": "62",
+  "version": "62.1",
   "ref": "main",
   "entry": "beautify-studio.js",
   "updatedAt": "2026-12-26",
-  "notes": "图源分页首尾跳转与全量配置（含CSS块/分组/方案）导出导入"
+  "notes": "基于干净稳定 v62 新增打开弹窗显示当前版本号与运行模式，标题栏新增版本徽章"
 }
