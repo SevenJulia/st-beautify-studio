@@ -1,7 +1,7 @@
 {
-  "version": "65",
+  "version": "66",
   "ref": "main",
   "entry": "beautify-studio.js",
   "updatedAt": "2026-12-26",
-  "notes": "修复全量导入后新主题无法立即切换的 bug（补全全部 SmartTheme 配色/布局变量与 custom_css 直写），并增加主题保存失败自动重试与明确报错提示"
+  "notes": "修复全量导入后分组被旧内存覆盖清空的 bug；修复 iframe 模块隔离导致美化切换不生效及缺少 #custom-style 标签的问题"
 }
