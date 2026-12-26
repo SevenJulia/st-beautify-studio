@@ -1,5 +1,5 @@
 /**
- * 美化工作台（真·融合一体版 · 修复分组导入被覆盖与iframe隔离导致美化切换无效 v66）
+ * 美化工作台（真·融合一体版 · 修复全量导入后美化无法切换与保存失败自动重试 v65）
  * 入口：酒馆魔棒菜单 -> 「美化工作台」（自带悬浮球、拖拽缩放、日夜间切换）
  * 侧边栏 6 大融合页面：
  * 1. CSS（代码高亮、自动补全、快捷符号、撤回/重做/重置）
@@ -68,7 +68,7 @@
   'use strict';
 
   // ========== 常量定义 ==========
-  const STUDIO_VERSION = 'v66';
+  const STUDIO_VERSION = 'v65';
   let hasShownVersionToast = false;
   function showStudioVersionToast(force = false) {
     if (!force && hasShownVersionToast) return;
@@ -344,7 +344,7 @@
   function injectBaseStyles(force = false) {
     const parentDoc = window.parent.document;
     let styleEl = parentDoc.getElementById(STYLE_ID);
-    if (styleEl && !force && styleEl.dataset.v66 === '1') return;
+    if (styleEl && !force && styleEl.dataset.v65 === '1') return;
 
     const styles = `
 
@@ -1373,7 +1373,7 @@
       styleEl.setAttribute('data-usb-ignore', '1');
       (parentDoc.head || parentDoc.documentElement).appendChild(styleEl);
     }
-    styleEl.dataset.v66 = '1';
+    styleEl.dataset.v65 = '1';
     styleEl.textContent = styles;
   }
 
@@ -6621,9 +6621,6 @@
           return { ok: false, name: themeName, reason: lastReason || '保存失败' };
         },
         async finishImportThemes() {
-          metaStore = loadThemeMetaStore();
-          charBindStore = loadCharBindStore();
-          scriptBindStore = loadScriptBindStore();
           await loadInstalledThemes();
         },
         async importThemesChunked(themesArr, onProgress) {
@@ -7230,8 +7227,17 @@
         if (!themeObj || typeof themeObj !== 'object') return false;
         await syncThemeObjectToFrontend(themeObj);
 
-        // 完整写入主页面 stDoc 的 powerUserSettings、全部 SmartTheme 配色/布局 CSS 变量与 custom_css
-        // （酒馆助手运行在独立 iframe 中，iframe 内 import 的 power-user.js 不会修改主页面 stDoc，因此必须始终直写 stDoc）
+        // 仅当 power-user.js 确实导出了 themes 数组且里面已有此主题时，才委托给原生 mod.applyTheme
+        // 否则 power-user.js 内部私有 themes.find() 找不到新导入的主题会静默 return 导致切换完全无效
+        let nativeApplied = false;
+        if (modHasThemesArr && mod.themes.some((t) => extractThemeName(t) === themeName) && typeof mod.applyTheme === 'function') {
+          try {
+            await mod.applyTheme(themeName);
+            nativeApplied = true;
+          } catch (_) {}
+        }
+
+        // 完整写入 powerUserSettings、全部 SmartTheme 配色/布局 CSS 变量与 custom_css，确保导入后无需刷新也能 100% 立即切换生效
         try {
           const stCtx = getSTContext();
           const pu =
@@ -7245,7 +7251,7 @@
             pu.theme = themeName;
           }
 
-          {
+          if (!nativeApplied) {
             const rootStyle = stDoc.documentElement && stDoc.documentElement.style;
             const colorMap = [
               ['main_text_color', '--SmartThemeBodyColor', '#main-text-color-picker'],
@@ -7311,7 +7317,7 @@
           }
           return true;
         } catch (_) {
-          return false;
+          return nativeApplied;
         }
       }
 
@@ -7680,13 +7686,8 @@
           const pu = (stCtxCss && stCtxCss.powerUserSettings) || stWin.power_user || (typeof power_user !== 'undefined' ? power_user : null);
           if (pu && typeof pu === 'object') pu.custom_css = newCss;
         } catch {}
-        let customStyleEl = stDoc.getElementById('custom-style');
-        if (!customStyleEl) {
-          customStyleEl = stDoc.createElement('style');
-          customStyleEl.id = 'custom-style';
-          (stDoc.head || stDoc.documentElement).appendChild(customStyleEl);
-        }
-        customStyleEl.textContent = newCss;
+        const customStyleEl = stDoc.getElementById('custom-style');
+        if (customStyleEl) customStyleEl.textContent = newCss;
         if (stCtxCss && typeof stCtxCss.saveSettingsDebounced === 'function') {
           try { stCtxCss.saveSettingsDebounced(); } catch {}
         } else if (typeof stWin.saveSettingsDebounced === 'function') {
@@ -10482,7 +10483,6 @@
         async onRefresh() {
           metaStore = loadThemeMetaStore();
           charBindStore = loadCharBindStore();
-          scriptBindStore = loadScriptBindStore();
           if (activeTab === 'bg') {
             const bgInst = typeof getModuleInstance === 'function' ? getModuleInstance('bg') : null;
             if (bgInst && typeof bgInst.onRefresh === 'function') await bgInst.onRefresh();
