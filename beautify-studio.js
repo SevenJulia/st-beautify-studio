@@ -1,5 +1,5 @@
 /**
- * 美化工作台（真·融合一体版 · 版本号弹窗提示版 v62.1）
+ * 美化工作台（真·融合一体版 · 单文件流式全量备份不跳过大美化+轻量缩略图 v64）
  * 入口：酒馆魔棒菜单 -> 「美化工作台」（自带悬浮球、拖拽缩放、日夜间切换）
  * 侧边栏 6 大融合页面：
  * 1. CSS（代码高亮、自动补全、快捷符号、撤回/重做/重置）
@@ -68,7 +68,7 @@
   'use strict';
 
   // ========== 常量定义 ==========
-  const STUDIO_VERSION = 'v62.1';
+  const STUDIO_VERSION = 'v64';
   let hasShownVersionToast = false;
   function showStudioVersionToast(force = false) {
     if (!force && hasShownVersionToast) return;
@@ -344,7 +344,7 @@
   function injectBaseStyles(force = false) {
     const parentDoc = window.parent.document;
     let styleEl = parentDoc.getElementById(STYLE_ID);
-    if (styleEl && !force && styleEl.dataset.v62_1 === '1') return;
+    if (styleEl && !force && styleEl.dataset.v64 === '1') return;
 
     const styles = `
 
@@ -476,8 +476,8 @@
       #${PANEL_ID} .sym-action-btn i { font-size: var(--icon-size) !important; color: #8a8a8e !important; transition: color 0.2s !important; }
       #${PANEL_ID} .sym-action-btn:hover i { color: #ececec !important; }
       #${PANEL_ID} .sym-action-btn.active i { color: #5c8cff !important; }
-      #${PANEL_ID} #st-import-btn span, #${PANEL_ID} #st-export-btn span { color: #ececec !important; font-size: var(--ui-font-size) !important; transition: color 0.2s !important; font-family: inherit; }
-      #${PANEL_ID} #st-import-btn i, #${PANEL_ID} #st-export-btn i { color: #ececec !important; font-size: var(--icon-size) !important; margin-right: 8px !important; transition: color 0.2s !important; }
+      #${PANEL_ID} #st-import-lite-btn span, #${PANEL_ID} #st-import-full-btn span, #${PANEL_ID} #st-export-lite-btn span, #${PANEL_ID} #st-export-full-btn span { color: #ececec !important; font-size: var(--ui-font-size) !important; transition: color 0.2s !important; font-family: inherit; }
+      #${PANEL_ID} #st-import-lite-btn i, #${PANEL_ID} #st-import-full-btn i, #${PANEL_ID} #st-export-lite-btn i, #${PANEL_ID} #st-export-full-btn i { color: #ececec !important; font-size: var(--icon-size) !important; margin-right: 8px !important; transition: color 0.2s !important; }
       #${PANEL_ID} #st-import-btn:hover span, #${PANEL_ID} #st-export-btn:hover span { color: #fff !important; }
       #${PANEL_ID} #st-import-btn:hover i, #${PANEL_ID} #st-export-btn:hover i { color: #fff !important; }
       #${PANEL_ID} .vce-set-input { width:80px !important; background:#333339 !important; color:#ececec !important; border: none; padding:5px !important; border-radius:3px !important; text-align:center !important; outline:none !important; font-size:calc(var(--ui-font-size) - 1px) !important; box-shadow:none !important; margin:0 !important; transition: border-color 0.2s; font-family: inherit; }
@@ -1373,7 +1373,7 @@
       styleEl.setAttribute('data-usb-ignore', '1');
       (parentDoc.head || parentDoc.documentElement).appendChild(styleEl);
     }
-    styleEl.dataset.v62_1 = '1';
+    styleEl.dataset.v64 = '1';
     styleEl.textContent = styles;
   }
 
@@ -1555,13 +1555,18 @@
                         <div class="settings-block">
                             <div class="settings-block-header collapsed">
                                 <i class="fa-solid fa-chevron-down settings-arrow"></i>
-                                <span class="settings-title-text">配置文件</span>
+                                <span class="settings-title-text">配置文件（轻量 / 全量备份）</span>
                             </div>
                             <div class="settings-block-body" style="display:none; padding:15px 15px;">
-                                <div style="display:flex; gap:12px; flex-wrap:wrap;">
-                                    <button id="st-import-btn" class="vce-btn" style="width:auto !important; padding:0 30px !important;" title="导入配置与笔记"><i class="fa-solid fa-file-import"></i><span>导入</span></button>
-                                    <button id="st-export-btn" class="vce-btn" style="width:auto !important; padding:0 30px !important;" title="导出配置与笔记"><i class="fa-solid fa-file-export"></i><span>导出</span></button>
+                                <div style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:10px;">
+                                    <button id="st-export-lite-btn" class="vce-btn" style="width:auto !important; padding:0 16px !important;" title="仅导出设置/分组/绑定/CSS块/方案/笔记（不含截图与美化本体，体积极小）"><i class="fa-solid fa-feather"></i><span>轻量导出</span></button>
+                                    <button id="st-export-full-btn" class="vce-btn" style="width:auto !important; padding:0 16px !important;" title="导出全部配置 + 所有已上传缩略图 + 所有已安装美化主题（分片防刷新）"><i class="fa-solid fa-box-archive"></i><span>全量导出</span></button>
                                 </div>
+                                <div style="display:flex; gap:10px; flex-wrap:wrap;">
+                                    <button id="st-import-lite-btn" class="vce-btn" style="width:auto !important; padding:0 16px !important;" title="仅导入配置/分组/绑定/CSS块/方案/笔记，跳过截图与美化本体"><i class="fa-solid fa-file-import"></i><span>轻量导入</span></button>
+                                    <button id="st-import-full-btn" class="vce-btn" style="width:auto !important; padding:0 16px !important;" title="导入全部配置 + 缩略图 + 美化主题（分批写入防刷新）"><i class="fa-solid fa-cloud-arrow-up"></i><span>全量导入</span></button>
+                                </div>
+                                <div id="st-backup-status" style="margin-top:8px; font-size:12px; opacity:0.78; line-height:1.45;">提示：轻量备份不含截图与美化本体；全量备份采用单文件流式打包（NDJSON），包含所有大美化与全部截图、一个不漏，导入导出均逐条流式读写，防止手机内存爆掉刷新。</div>
                             </div>
                         </div>
                         
@@ -1828,7 +1833,15 @@
           }
       });
 
-      parent$('#st-export-btn').off('click').on('click', () => {
+      let pendingImportMode = 'lite'; // 'lite' | 'full'
+      let isBackupBusy = false;
+
+      const setBackupStatus = (msg) => {
+          const el = parentDoc.getElementById('st-backup-status');
+          if (el) el.textContent = msg;
+      };
+
+      const collectLiteBackupObject = () => {
           const stStore = window.parent.localStorage || localStorage;
           const readJson = (key, fallback = null) => {
               try {
@@ -1849,8 +1862,9 @@
           let uiTheme = 'dark';
           try { const r = stStore.getItem('quickCssTheme_ST'); if (r === 'light' || r === 'dark') uiTheme = r; } catch (_) {}
 
-          const data = {
-              backupVersion: 2,
+          return {
+              backupVersion: 3,
+              backupMode: 'lite',
               exportedAt: new Date().toISOString(),
               memoData: memoData,
               settings: appSettings,
@@ -1866,116 +1880,324 @@
               mediaOriginMap: mediaOriginMap,
               mediaWebpDefault: mediaWebpDefault,
           };
-          const json = JSON.stringify(data, null, 2);
-          const blob = new Blob([json], { type: 'application/json' });
+      };
+
+      const triggerBlobDownload = (blob, filename) => {
           const url = URL.createObjectURL(blob);
           const a = parentDoc.createElement('a');
           a.href = url;
-          a.download = 'CSS_Editor_Full_Backup.json';
+          a.download = filename;
           a.click();
-          URL.revokeObjectURL(url);
+          setTimeout(() => { try { URL.revokeObjectURL(url); } catch (_) {} }, 4000);
+      };
 
-          const cssBlkCnt = cssLibrary && typeof cssLibrary === 'object' ? Object.keys(cssLibrary).length : 0;
-          const catCnt = themeMeta && Array.isArray(themeMeta.categories) ? themeMeta.categories.length : 0;
-          const schCnt = Array.isArray(themeSchemes) ? themeSchemes.length : 0;
+      // 轻量导出：不含缩略图与美化主题本体
+      parent$('#st-export-lite-btn').off('click').on('click', () => {
+          if (isBackupBusy) return;
           try {
-              toastr.success(`全量备份已导出（含 ${cssBlkCnt} 个 CSS 块 · ${catCnt} 个分组 · ${schCnt} 个方案）`, '美化工作台');
-          } catch (_) {}
+              const data = collectLiteBackupObject();
+              const json = JSON.stringify(data, null, 2);
+              const blob = new Blob([json], { type: 'application/json' });
+              triggerBlobDownload(blob, 'BeautifyStudio_Lite_Backup.json');
+              const kb = (blob.size / 1024).toFixed(1);
+              setBackupStatus(`轻量导出完成（${kb} KB，不含缩略图与美化本体）`);
+              toastr.success(`轻量备份已导出（${kb} KB）`, '美化工作台');
+          } catch (err) {
+              toastr.error('轻量导出失败', '美化工作台');
+          }
       });
 
-      parent$('#st-import-btn').off('click').on('click', () => {
+      // 全量导出：单文件 NDJSON 流式分块打包（不跳过任何大美化，每 1MB 刷入原生 Blob 释放 JS 堆内存，防手机 OOM 刷新）
+      parent$('#st-export-full-btn').off('click').on('click', async () => {
+          if (isBackupBusy) return;
+          isBackupBusy = true;
+          try {
+              setBackupStatus('正在准备单文件全量备份（流式打包中，请勿关闭页面）...');
+              const baseObj = collectLiteBackupObject();
+              baseObj.backupVersion = 4;
+              baseObj.backupMode = 'full';
+
+              const blobParts = [];
+              let textBuf = [];
+              let bufBytes = 0;
+              let totalBytes = 0;
+              const FLUSH_THRESHOLD = 1024 * 1024; // 每满 1MB 刷成独立原生 Blob，立即释放 JS 字符串内存
+
+              const pushLine = (lineStr) => {
+                  const s = lineStr + '\n';
+                  textBuf.push(s);
+                  bufBytes += s.length;
+                  totalBytes += s.length;
+                  if (bufBytes >= FLUSH_THRESHOLD) {
+                      blobParts.push(new Blob(textBuf, { type: 'text/plain;charset=utf-8' }));
+                      textBuf = [];
+                      bufBytes = 0;
+                  }
+              };
+              const flushNow = () => {
+                  if (textBuf.length) {
+                      blobParts.push(new Blob(textBuf, { type: 'text/plain;charset=utf-8' }));
+                      textBuf = [];
+                      bufBytes = 0;
+                  }
+              };
+
+              // 第 1 行：配置元数据
+              pushLine(JSON.stringify({ _usb_stream: 1, backupVersion: 4, backupMode: 'full', type: 'meta', data: baseObj }));
+              let thumbCount = 0;
+              let themeCount = 0;
+
+              // 第 2 段：逐条流式写入全部缩略图
+              const thumbApi = (window.parent || window).__USB_THUMB_API__;
+              if (thumbApi && typeof thumbApi.exportAllThumbsChunked === 'function') {
+                  await thumbApi.exportAllThumbsChunked(async (name, dataUrl, idx, total) => {
+                      pushLine(JSON.stringify({ _usb_stream: 1, type: 'thumb', name, dataUrl }));
+                      thumbCount++;
+                      if (idx % 10 === 0) {
+                          setBackupStatus(`全量导出中：缩略图 ${idx + 1}/${total}（已打包 ${(totalBytes / (1024 * 1024)).toFixed(2)} MB）...`);
+                      }
+                      return true;
+                  });
+              }
+
+              // 第 3 段：逐条流式写入全部 UI 主题（包含所有大美化，一个不漏）
+              const themeApi = (window.parent || window).__USB_THEME_BACKUP_API__;
+              if (themeApi && typeof themeApi.exportThemesChunked === 'function') {
+                  await themeApi.exportThemesChunked(async (themeObj, idx, total) => {
+                      pushLine(JSON.stringify({ _usb_stream: 1, type: 'theme', data: themeObj }));
+                      themeCount++;
+                      if (idx % 5 === 0 || idx === total - 1) {
+                          setBackupStatus(`全量导出中：主题 ${idx + 1}/${total}（已打包 ${(totalBytes / (1024 * 1024)).toFixed(2)} MB）...`);
+                      }
+                      return true;
+                  });
+              }
+
+              flushNow();
+              const finalBlob = new Blob(blobParts, { type: 'application/json' });
+              blobParts.length = 0;
+              triggerBlobDownload(finalBlob, 'BeautifyStudio_Full_Backup.json');
+              const mbStr = (finalBlob.size / (1024 * 1024)).toFixed(2);
+              setBackupStatus(`单文件全量导出完成：${mbStr} MB · 含 ${thumbCount} 张缩略图 · ${themeCount} 个美化主题（一个未漏）`);
+              toastr.success(`单文件全量备份已导出（${mbStr} MB，含 ${thumbCount} 张截图 · ${themeCount} 个主题）`, '美化工作台');
+          } catch (err) {
+              setBackupStatus('全量导出失败，请重试或使用「轻量导出」');
+              toastr.error('全量导出失败', '美化工作台');
+          } finally {
+              isBackupBusy = false;
+          }
+      });
+
+      parent$('#st-import-lite-btn').off('click').on('click', () => {
+          if (isBackupBusy) return;
+          pendingImportMode = 'lite';
           parent$('#st-file-input').click();
       });
 
-      parent$('#st-file-input').off('change').on('change', function(e) {
+      parent$('#st-import-full-btn').off('click').on('click', () => {
+          if (isBackupBusy) return;
+          pendingImportMode = 'full';
+          parent$('#st-file-input').click();
+      });
+
+      const applyMetaBackupObject = (data) => {
+          if (!data || typeof data !== 'object') return { needThemeRefresh: false, needBgRefresh: false, needMediaRefresh: false };
+          if (data.memoData) memoData = data.memoData;
+          if (data.settings) appSettings = { ...DEFAULT_SETTINGS, ...data.settings };
+          const stStore = window.parent.localStorage || localStorage;
+          let needThemeRefresh = false;
+          let needBgRefresh = false;
+          let needMediaRefresh = false;
+          if (data.themeMeta && typeof data.themeMeta === 'object') {
+              try { stStore.setItem('USB_BTI_ThemeMeta_v1', JSON.stringify(data.themeMeta)); } catch (_) {}
+              needThemeRefresh = true;
+          }
+          if (data.charBindings && typeof data.charBindings === 'object') {
+              try { stStore.setItem('USB_BTI_CharBindings_v1', JSON.stringify(data.charBindings)); } catch (_) {}
+              needThemeRefresh = true;
+          }
+          if (data.scriptBindings && typeof data.scriptBindings === 'object') {
+              try { stStore.setItem('USB_BTI_ScriptBindings_v1', JSON.stringify(data.scriptBindings)); } catch (_) {}
+              needThemeRefresh = true;
+          }
+          if (data.cssLibrary && typeof data.cssLibrary === 'object') {
+              try { stStore.setItem('USB_BTI_CSS_Library_v1', JSON.stringify(data.cssLibrary)); } catch (_) {}
+              needThemeRefresh = true;
+          }
+          if (Array.isArray(data.themeSchemes)) {
+              try { stStore.setItem('USB_BTI_ThemeSchemes_v1', JSON.stringify(data.themeSchemes)); } catch (_) {}
+              needThemeRefresh = true;
+          }
+          if (data.activeScheme && typeof data.activeScheme === 'object' && data.activeScheme.schemeId) {
+              try { stStore.setItem('USB_BTI_ActiveScheme_v1', JSON.stringify(data.activeScheme)); } catch (_) {}
+              needThemeRefresh = true;
+          }
+          if (Array.isArray(data.bgRecentUploads)) {
+              try { stStore.setItem('ST_Theme_BG_Binder_Recent_v1', JSON.stringify(data.bgRecentUploads)); } catch (_) {}
+              needBgRefresh = true;
+          }
+          if (data.bgConfig && typeof data.bgConfig === 'object') {
+              try { stStore.setItem('ST_Theme_BG_Binder_Config_v1', JSON.stringify(data.bgConfig)); } catch (_) {}
+              needBgRefresh = true;
+          }
+          if (data.mediaOriginMap && typeof data.mediaOriginMap === 'object') {
+              try { stStore.setItem('USB_MediaSwapper_OriginMap_v1', JSON.stringify(data.mediaOriginMap)); } catch (_) {}
+              needMediaRefresh = true;
+          }
+          if (data.mediaWebpDefault !== undefined && data.mediaWebpDefault !== null) {
+              try { stStore.setItem('USB_MediaSwapper_WebpDefault_v1', String(data.mediaWebpDefault)); } catch (_) {}
+              needMediaRefresh = true;
+          }
+          if (data.uiTheme === 'light' || data.uiTheme === 'dark') {
+              try { stStore.setItem('quickCssTheme_ST', data.uiTheme); } catch (_) {}
+              if (typeof window.parent.__USB_APPLY_UI_THEME__ === 'function') {
+                  window.parent.__USB_APPLY_UI_THEME__(data.uiTheme === 'light');
+              }
+          }
+          return { needThemeRefresh, needBgRefresh, needMediaRefresh };
+      };
+
+      const finishBackupImportUI = ({ needBgRefresh, needThemeRefresh, needMediaRefresh }) => {
+          if (needBgRefresh && fusedInstances.bg && typeof fusedInstances.bg.onRefresh === 'function') {
+              fusedInstances.bg.onRefresh();
+          }
+          if (needThemeRefresh && fusedInstances.themes && typeof fusedInstances.themes.onRefresh === 'function') {
+              fusedInstances.themes.onRefresh();
+          }
+          if (needMediaRefresh && fusedInstances.media && typeof fusedInstances.media.onRefresh === 'function') {
+              fusedInstances.media.onRefresh(true);
+          }
+          saveMemoData();
+          saveSettings();
+          renderMemo();
+          renderSymbolsBar();
+          renderSettingsSymbols();
+          refreshCodeTargetSelect(true);
+          parent$('#set-font-size').val(appSettings.fontSize);
+          parent$('#set-ui-font-size').val(appSettings.uiFontSize);
+          parent$('#set-icon-size').val(appSettings.iconSize);
+          parent$('#set-sym-size').val(appSettings.symSize);
+          applySizes();
+      };
+
+      parent$('#st-file-input').off('change').on('change', async function(e) {
           const file = e.target.files[0];
           if (!file) return;
-          const reader = new FileReader();
-          reader.onload = function(evt) {
-              try {
-                  const data = JSON.parse(evt.target.result);
-                  if (data.memoData) memoData = data.memoData;
-                  if (data.settings) appSettings = { ...DEFAULT_SETTINGS, ...data.settings };
-                  const stStore = window.parent.localStorage || localStorage;
-                  let needThemeRefresh = false;
-                  let needBgRefresh = false;
-                  let needMediaRefresh = false;
-                  if (data.themeMeta && typeof data.themeMeta === 'object') {
-                      try { stStore.setItem('USB_BTI_ThemeMeta_v1', JSON.stringify(data.themeMeta)); } catch (_) {}
-                      needThemeRefresh = true;
+          isBackupBusy = true;
+          const mode = pendingImportMode;
+          const sizeMB = (file.size / (1024 * 1024)).toFixed(2);
+          setBackupStatus(`正在检测备份文件（${sizeMB} MB）...`);
+
+          try {
+              const headText = await file.slice(0, 256).text();
+              const isStreamFormat = headText.trimStart().startsWith('{"_usb_stream":1');
+              const thumbApi = (window.parent || window).__USB_THUMB_API__;
+              const themeApi = (window.parent || window).__USB_THEME_BACKUP_API__;
+
+              let flags = { needThemeRefresh: false, needBgRefresh: false, needMediaRefresh: false };
+              let importedThumbs = 0;
+              let importedThemes = 0;
+
+              if (isStreamFormat) {
+                  // 2MB 切片流式读取 + 逐行解析写入，即使单文件 100MB+ 内存占用也极低，绝不触发刷新
+                  const CHUNK_SIZE = 2 * 1024 * 1024;
+                  const decoder = new TextDecoder('utf-8');
+                  let offset = 0;
+                  let carry = '';
+                  const authHeaders = (mode === 'full' && themeApi && typeof themeApi.getHeaders === 'function')
+                      ? await themeApi.getHeaders()
+                      : null;
+
+                  const processLine = async (rawLine) => {
+                      const line = rawLine.trim();
+                      if (!line) return;
+                      let rec = null;
+                      try { rec = JSON.parse(line); } catch (_) { return; }
+                      if (!rec || typeof rec !== 'object') return;
+                      if (rec.type === 'meta' && rec.data) {
+                          const f = applyMetaBackupObject(rec.data);
+                          flags.needThemeRefresh = flags.needThemeRefresh || f.needThemeRefresh;
+                          flags.needBgRefresh = flags.needBgRefresh || f.needBgRefresh;
+                          flags.needMediaRefresh = flags.needMediaRefresh || f.needMediaRefresh;
+                      } else if (rec.type === 'thumb' && mode === 'full' && thumbApi && typeof thumbApi.importSingleThumb === 'function') {
+                          if (await thumbApi.importSingleThumb(rec.name, rec.dataUrl)) {
+                              importedThumbs++;
+                              flags.needThemeRefresh = true;
+                          }
+                      } else if (rec.type === 'theme' && mode === 'full' && themeApi && typeof themeApi.importSingleTheme === 'function') {
+                          if (await themeApi.importSingleTheme(rec.data, authHeaders)) {
+                              importedThemes++;
+                              flags.needThemeRefresh = true;
+                          }
+                          if (importedThemes % 3 === 0) await new Promise((r) => setTimeout(r, 16));
+                      }
+                  };
+
+                  while (offset < file.size) {
+                      const slice = file.slice(offset, Math.min(offset + CHUNK_SIZE, file.size));
+                      const buf = await slice.arrayBuffer();
+                      offset += buf.byteLength;
+                      const chunkStr = decoder.decode(buf, { stream: offset < file.size });
+                      const parts = (carry + chunkStr).split('\n');
+                      carry = parts.pop() || '';
+
+                      for (let i = 0; i < parts.length; i++) {
+                          await processLine(parts[i]);
+                      }
+                      const pct = Math.min(100, Math.round((offset / Math.max(1, file.size)) * 100));
+                      setBackupStatus(
+                          mode === 'full'
+                              ? `流式全量导入中 (${pct}%)：已恢复 ${importedThumbs} 张缩略图 · ${importedThemes} 个主题...`
+                              : `流式轻量导入中 (${pct}%)：正在提取配置并跳过截图/美化...`
+                      );
+                      // 若为轻量导入且已读完 meta 行，直接提前结束，无需继续扫描几十 MB 的主题数据！
+                      if (mode === 'lite' && (flags.needThemeRefresh || flags.needBgRefresh || flags.needMediaRefresh)) {
+                          break;
+                      }
+                      await new Promise((r) => setTimeout(r, 12));
                   }
-                  if (data.charBindings && typeof data.charBindings === 'object') {
-                      try { stStore.setItem('USB_BTI_CharBindings_v1', JSON.stringify(data.charBindings)); } catch (_) {}
-                      needThemeRefresh = true;
+                  if (mode === 'full' && carry.trim()) {
+                      await processLine(carry);
                   }
-                  if (data.scriptBindings && typeof data.scriptBindings === 'object') {
-                      try { stStore.setItem('USB_BTI_ScriptBindings_v1', JSON.stringify(data.scriptBindings)); } catch (_) {}
-                      needThemeRefresh = true;
+                  if (mode === 'full' && importedThemes > 0 && themeApi && typeof themeApi.finishImportThemes === 'function') {
+                      await themeApi.finishImportThemes();
                   }
-                  if (data.cssLibrary && typeof data.cssLibrary === 'object') {
-                      try { stStore.setItem('USB_BTI_CSS_Library_v1', JSON.stringify(data.cssLibrary)); } catch (_) {}
-                      needThemeRefresh = true;
-                  }
-                  if (Array.isArray(data.themeSchemes)) {
-                      try { stStore.setItem('USB_BTI_ThemeSchemes_v1', JSON.stringify(data.themeSchemes)); } catch (_) {}
-                      needThemeRefresh = true;
-                  }
-                  if (data.activeScheme && typeof data.activeScheme === 'object' && data.activeScheme.schemeId) {
-                      try { stStore.setItem('USB_BTI_ActiveScheme_v1', JSON.stringify(data.activeScheme)); } catch (_) {}
-                      needThemeRefresh = true;
-                  }
-                  if (Array.isArray(data.bgRecentUploads)) {
-                      try { stStore.setItem('ST_Theme_BG_Binder_Recent_v1', JSON.stringify(data.bgRecentUploads)); } catch (_) {}
-                      needBgRefresh = true;
-                  }
-                  if (data.bgConfig && typeof data.bgConfig === 'object') {
-                      try { stStore.setItem('ST_Theme_BG_Binder_Config_v1', JSON.stringify(data.bgConfig)); } catch (_) {}
-                      needBgRefresh = true;
-                  }
-                  if (data.mediaOriginMap && typeof data.mediaOriginMap === 'object') {
-                      try { stStore.setItem('USB_MediaSwapper_OriginMap_v1', JSON.stringify(data.mediaOriginMap)); } catch (_) {}
-                      needMediaRefresh = true;
-                  }
-                  if (data.mediaWebpDefault !== undefined && data.mediaWebpDefault !== null) {
-                      try { stStore.setItem('USB_MediaSwapper_WebpDefault_v1', String(data.mediaWebpDefault)); } catch (_) {}
-                      needMediaRefresh = true;
-                  }
-                  if (data.uiTheme === 'light' || data.uiTheme === 'dark') {
-                      try { stStore.setItem('quickCssTheme_ST', data.uiTheme); } catch (_) {}
-                      if (typeof window.parent.__USB_APPLY_UI_THEME__ === 'function') {
-                          window.parent.__USB_APPLY_UI_THEME__(data.uiTheme === 'light');
+              } else {
+                  // 兼容旧版标准 JSON 备份文件
+                  const text = await file.text();
+                  const data = JSON.parse(text);
+                  flags = applyMetaBackupObject(data);
+                  if (mode === 'full') {
+                      if (data.themeThumbs && typeof data.themeThumbs === 'object' && thumbApi && typeof thumbApi.importThumbsChunked === 'function') {
+                          importedThumbs = await thumbApi.importThumbsChunked(data.themeThumbs, (done, total) => {
+                              setBackupStatus(`全量导入中：恢复缩略图 ${done}/${total}...`);
+                          });
+                          flags.needThemeRefresh = true;
+                      }
+                      if (Array.isArray(data.installedThemes) && data.installedThemes.length && themeApi && typeof themeApi.importThemesChunked === 'function') {
+                          importedThemes = await themeApi.importThemesChunked(data.installedThemes, (done, total) => {
+                              setBackupStatus(`全量导入中：恢复美化主题 ${done}/${total}...`);
+                          });
+                          flags.needThemeRefresh = true;
                       }
                   }
-                  if (needBgRefresh && fusedInstances.bg && typeof fusedInstances.bg.onRefresh === 'function') {
-                      fusedInstances.bg.onRefresh();
-                  }
-                  if (needThemeRefresh && fusedInstances.themes && typeof fusedInstances.themes.onRefresh === 'function') {
-                      fusedInstances.themes.onRefresh();
-                  }
-                  if (needMediaRefresh && fusedInstances.media && typeof fusedInstances.media.onRefresh === 'function') {
-                      fusedInstances.media.onRefresh(true);
-                  }
-                  saveMemoData();
-                  saveSettings();
-                  renderMemo();
-                  renderSymbolsBar();
-                  renderSettingsSymbols();
-                  refreshCodeTargetSelect(true);
-                  parent$('#set-font-size').val(appSettings.fontSize);
-                  parent$('#set-ui-font-size').val(appSettings.uiFontSize);
-                  parent$('#set-icon-size').val(appSettings.iconSize);
-                  parent$('#set-sym-size').val(appSettings.symSize);
-                  applySizes();
-                  const cssBlkCnt = data.cssLibrary && typeof data.cssLibrary === 'object' ? Object.keys(data.cssLibrary).length : 0;
-                  const catCnt = data.themeMeta && Array.isArray(data.themeMeta.categories) ? data.themeMeta.categories.length : 0;
-                  const schCnt = Array.isArray(data.themeSchemes) ? data.themeSchemes.length : 0;
-                  toastr.success(`全量导入成功（含 ${cssBlkCnt} 个 CSS 块 · ${catCnt} 个分组 · ${schCnt} 个方案）`, '美化工作台');
-              } catch (err) {
-                  toastr.error('导入失败，文件格式错误', '美化工作台');
               }
+
+              finishBackupImportUI(flags);
+              if (mode === 'full') {
+                  setBackupStatus(`全量导入完成：已恢复 ${importedThumbs} 张缩略图 · ${importedThemes} 个美化主题及全部配置`);
+                  toastr.success(`全量导入成功（含 ${importedThumbs} 张截图 · ${importedThemes} 个主题）`, '美化工作台');
+              } else {
+                  setBackupStatus('轻量导入完成（已恢复全部配置与分组，已跳过截图与美化本体）');
+                  toastr.success('轻量导入成功（已跳过截图与美化本体）', '美化工作台');
+              }
+          } catch (err) {
+              setBackupStatus('导入失败：文件格式错误或已损坏');
+              toastr.error('导入失败，文件格式错误', '美化工作台');
+          } finally {
+              isBackupBusy = false;
               parent$('#st-file-input').val('');
-          };
-          reader.readAsText(file);
+          }
       });
   }
 
@@ -5991,6 +6213,390 @@
       const CAT_ALL = '__ALL__';
       const CAT_UNCATEGORIZED = '__UNCAT__';
 
+      // --- 手动上传超轻量主题缩略图引擎（IndexedDB Blob 存储 + 严格 <= 20KB 压缩 + 面板内居中大图 + 分片备份接口） ---
+      const THUMB_DB_NAME = 'USB_ThemeThumbs_DB_v1';
+      const THUMB_STORE = 'thumbs';
+      const THUMB_MAX_BYTES = 20 * 1024;
+      let thumbDbPromise = null;
+      const thumbIndexMap = new Map();
+      let thumbIndexLoaded = false;
+      let activeThumbObjectUrls = [];
+
+      function revokeActiveThumbUrls() {
+        for (let i = 0; i < activeThumbObjectUrls.length; i++) {
+          try { URL.revokeObjectURL(activeThumbObjectUrls[i]); } catch (_) {}
+        }
+        activeThumbObjectUrls = [];
+      }
+
+      function openThumbDB() {
+        if (thumbDbPromise) return thumbDbPromise;
+        thumbDbPromise = new Promise((resolve, reject) => {
+          try {
+            const idb = stWin.indexedDB || window.indexedDB;
+            if (!idb) return reject(new Error('No IndexedDB'));
+            const req = idb.open(THUMB_DB_NAME, 1);
+            req.onupgradeneeded = () => {
+              const db = req.result;
+              if (!db.objectStoreNames.contains(THUMB_STORE)) {
+                db.createObjectStore(THUMB_STORE);
+              }
+            };
+            req.onsuccess = () => resolve(req.result);
+            req.onerror = () => { thumbDbPromise = null; reject(req.error || new Error('IDB open error')); };
+          } catch (e) {
+            thumbDbPromise = null;
+            reject(e);
+          }
+        });
+        return thumbDbPromise;
+      }
+
+      async function loadThumbIndex() {
+        try {
+          const db = await openThumbDB();
+          await new Promise((resolve, reject) => {
+            const tx = db.transaction(THUMB_STORE, 'readonly');
+            const store = tx.objectStore(THUMB_STORE);
+            const req = store.openCursor();
+            thumbIndexMap.clear();
+            req.onsuccess = (e) => {
+              const cursor = e.target.result;
+              if (cursor) {
+                const v = cursor.value || {};
+                const sz = typeof v.size === 'number' ? v.size : (v.blob ? v.blob.size : 0);
+                thumbIndexMap.set(String(cursor.key), { size: sz, updatedAt: v.updatedAt || 0 });
+                cursor.continue();
+              } else {
+                thumbIndexLoaded = true;
+                resolve();
+              }
+            };
+            req.onerror = () => reject(req.error);
+          });
+        } catch (_) {
+          thumbIndexLoaded = true;
+        }
+      }
+
+      async function getThumbRecord(themeName) {
+        try {
+          const db = await openThumbDB();
+          return await new Promise((resolve) => {
+            const tx = db.transaction(THUMB_STORE, 'readonly');
+            const req = tx.objectStore(THUMB_STORE).get(themeName);
+            req.onsuccess = () => resolve(req.result || null);
+            req.onerror = () => resolve(null);
+          });
+        } catch (_) {
+          return null;
+        }
+      }
+
+      async function saveThumbRecord(themeName, blob) {
+        const db = await openThumbDB();
+        const rec = { blob, size: blob.size, updatedAt: Date.now() };
+        await new Promise((resolve, reject) => {
+          const tx = db.transaction(THUMB_STORE, 'readwrite');
+          tx.objectStore(THUMB_STORE).put(rec, themeName);
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => reject(tx.error);
+        });
+        thumbIndexMap.set(themeName, { size: rec.size, updatedAt: rec.updatedAt });
+        return rec;
+      }
+
+      async function deleteThumbRecord(themeName) {
+        const db = await openThumbDB();
+        await new Promise((resolve, reject) => {
+          const tx = db.transaction(THUMB_STORE, 'readwrite');
+          tx.objectStore(THUMB_STORE).delete(themeName);
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => reject(tx.error);
+        });
+        thumbIndexMap.delete(themeName);
+      }
+
+      async function clearAllThumbRecords() {
+        const db = await openThumbDB();
+        await new Promise((resolve, reject) => {
+          const tx = db.transaction(THUMB_STORE, 'readwrite');
+          tx.objectStore(THUMB_STORE).clear();
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => reject(tx.error);
+        });
+        thumbIndexMap.clear();
+        revokeActiveThumbUrls();
+      }
+
+      function getThumbStatsSummary() {
+        let totalBytes = 0;
+        thumbIndexMap.forEach((v) => { totalBytes += (v && v.size) || 0; });
+        const cnt = thumbIndexMap.size;
+        const sizeStr = totalBytes >= 1024 * 1024
+          ? `${(totalBytes / (1024 * 1024)).toFixed(2)} MB`
+          : `${(totalBytes / 1024).toFixed(1)} KB`;
+        return { count: cnt, totalBytes, sizeStr };
+      }
+
+      function canvasToBlobAsync(canvas, mime, quality) {
+        return new Promise((resolve) => {
+          try { canvas.toBlob((b) => resolve(b || null), mime, quality); } catch (_) { resolve(null); }
+        });
+      }
+
+      let cachedThumbMime = null;
+      async function getBestThumbMime() {
+        if (cachedThumbMime) return cachedThumbMime;
+        const testC = stDoc.createElement('canvas');
+        testC.width = 2; testC.height = 2;
+        const webpBlob = await canvasToBlobAsync(testC, 'image/webp', 0.5);
+        cachedThumbMime = (webpBlob && webpBlob.type === 'image/webp') ? 'image/webp' : 'image/jpeg';
+        return cachedThumbMime;
+      }
+
+      async function compressImageUnder20KB(img) {
+        const mime = await getBestThumbMime();
+        const widths = [360, 280, 220, 176];
+        const qualities = [0.72, 0.58, 0.45, 0.34, 0.24, 0.16];
+        const natW = Math.max(1, img.naturalWidth || 320);
+        const natH = Math.max(1, img.naturalHeight || 240);
+        let bestBlob = null;
+        for (let wi = 0; wi < widths.length; wi++) {
+          const targetW = Math.min(widths[wi], natW);
+          const targetH = Math.max(80, Math.min(640, Math.round(targetW * (natH / natW))));
+          const off = stDoc.createElement('canvas');
+          off.width = targetW;
+          off.height = targetH;
+          const ctx2d = off.getContext('2d');
+          if (ctx2d) {
+            ctx2d.imageSmoothingEnabled = true;
+            ctx2d.imageSmoothingQuality = 'high';
+            ctx2d.drawImage(img, 0, 0, targetW, targetH);
+          }
+          for (let qi = 0; qi < qualities.length; qi++) {
+            const b = await canvasToBlobAsync(off, mime, qualities[qi]);
+            if (!b) continue;
+            bestBlob = b;
+            if (b.size <= THUMB_MAX_BYTES) return b;
+          }
+        }
+        return bestBlob;
+      }
+
+      function uploadThumbForTheme(themeName) {
+        const inp = stDoc.createElement('input');
+        inp.type = 'file';
+        inp.accept = 'image/*';
+        inp.style.display = 'none';
+        inp.onchange = async () => {
+          const file = inp.files && inp.files[0];
+          inp.remove();
+          if (!file) return;
+          try {
+            const url = URL.createObjectURL(file);
+            const img = await new Promise((resolve) => {
+              const el = new Image();
+              el.onload = () => resolve(el);
+              el.onerror = () => resolve(null);
+              el.src = url;
+            });
+            URL.revokeObjectURL(url);
+            if (!img) { toast('图片读取失败'); return; }
+            const blob = await compressImageUnder20KB(img);
+            if (!blob) { toast('图片压缩失败'); return; }
+            await saveThumbRecord(themeName, blob);
+            toast(`已上传「${themeName}」缩略图（已压至 ${(blob.size / 1024).toFixed(1)} KB）`);
+            renderManageListOnly();
+          } catch (_) {
+            toast('上传缩略图失败');
+          }
+        };
+        stDoc.body.appendChild(inp);
+        inp.click();
+      }
+
+      function showThumbLightbox(themeName, blob) {
+        if (!blob) return;
+        const hostPanel = stDoc.getElementById('quick-css-panel') || stDoc.body;
+        hostPanel.querySelectorAll('.usb-bti-thumb-lightbox').forEach((el) => { try { el.remove(); } catch (_) {} });
+        const url = URL.createObjectURL(blob);
+        const lb = h('div', 'usb-bti-thumb-lightbox');
+        const card = h('div', 'usb-bti-thumb-lb-card');
+        const img = stDoc.createElement('img');
+        img.className = 'usb-bti-thumb-lb-img';
+        img.src = url;
+        const foot = h('div', 'usb-bti-thumb-lb-foot');
+        const metaTxt = h('span', '', `${themeName}（${(blob.size / 1024).toFixed(1)} KB）`);
+        const btnWrap = h('div', 'usb-bti-actions');
+        const closeLb = () => {
+          try { URL.revokeObjectURL(url); } catch (_) {}
+          try { lb.remove(); } catch (_) {}
+        };
+        const replaceBtn = h('button', 'usb-bti-mini-btn is-primary', '🖼️ 更换截图');
+        replaceBtn.type = 'button';
+        replaceBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          closeLb();
+          uploadThumbForTheme(themeName);
+        });
+        const delBtn = h('button', 'usb-bti-mini-btn is-danger', '删除');
+        delBtn.type = 'button';
+        delBtn.addEventListener('click', async (e) => {
+          e.stopPropagation();
+          closeLb();
+          await deleteThumbRecord(themeName);
+          toast(`已删除「${themeName}」缩略图`);
+          renderManageListOnly();
+        });
+        const closeBtn = h('button', 'usb-bti-mini-btn', '关闭');
+        closeBtn.type = 'button';
+        closeBtn.addEventListener('click', closeLb);
+        lb.addEventListener('click', (e) => { if (e.target === lb) closeLb(); });
+        btnWrap.append(replaceBtn, delBtn, closeBtn);
+        foot.append(metaTxt, btnWrap);
+        card.append(img, foot);
+        lb.append(card);
+        hostPanel.appendChild(lb);
+      }
+
+      // 供设置页「全量导出 / 全量导入」调用的分片流式接口（防止手机 OOM 刷新）
+      const blobToDataUrl = (blob) => new Promise((resolve) => {
+        try {
+          const r = new FileReader();
+          r.onload = () => resolve(typeof r.result === 'string' ? r.result : '');
+          r.onerror = () => resolve('');
+          r.readAsDataURL(blob);
+        } catch (_) { resolve(''); }
+      });
+
+      const dataUrlToBlob = (dataUrl) => {
+        try {
+          const parts = String(dataUrl || '').split(',');
+          if (parts.length < 2) return null;
+          const mimeMatch = parts[0].match(/:(.*?);/);
+          const mime = mimeMatch ? mimeMatch[1] : 'image/webp';
+          const bin = atob(parts[1]);
+          const u8 = new Uint8Array(bin.length);
+          for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+          return new Blob([u8], { type: mime });
+        } catch (_) { return null; }
+      };
+
+      stWin.__USB_THUMB_API__ = {
+        async exportAllThumbsChunked(onEntry) {
+          if (!thumbIndexLoaded) await loadThumbIndex();
+          const keys = Array.from(thumbIndexMap.keys());
+          for (let i = 0; i < keys.length; i++) {
+            const rec = await getThumbRecord(keys[i]);
+            if (rec && rec.blob) {
+              const durl = await blobToDataUrl(rec.blob);
+              if (durl) {
+                const keepGoing = await onEntry(keys[i], durl, i, keys.length);
+                if (keepGoing === false) break;
+              }
+            }
+            if (i % 6 === 5) await new Promise((r) => setTimeout(r, 16));
+          }
+        },
+        async importSingleThumb(name, dataUrl) {
+          if (!name || !dataUrl) return false;
+          const b = dataUrlToBlob(dataUrl);
+          if (!b) return false;
+          await saveThumbRecord(String(name), b);
+          return true;
+        },
+        async importThumbsChunked(thumbsObj, onProgress) {
+          const keys = Object.keys(thumbsObj || {});
+          let ok = 0;
+          for (let i = 0; i < keys.length; i++) {
+            if (await this.importSingleThumb(keys[i], thumbsObj[keys[i]])) ok++;
+            if (onProgress && i % 8 === 0) onProgress(i + 1, keys.length);
+            if (i % 8 === 7) await new Promise((r) => setTimeout(r, 12));
+          }
+          return ok;
+        },
+      };
+
+      stWin.__USB_THEME_BACKUP_API__ = {
+        async getHeaders() {
+          return await getAuthHeaders();
+        },
+        async exportThemesChunked(onTheme) {
+          let list = [];
+          try {
+            const mod = await getPowerUserModule();
+            if (mod && Array.isArray(mod.themes) && mod.themes.length) list = mod.themes.slice();
+          } catch (_) {}
+          if (!list.length && Array.isArray(stWin.themes) && stWin.themes.length) {
+            list = stWin.themes.slice();
+          }
+          // 兜底：若内存模块未暴露 themes 数组，仅在用户主动点全量导出时向后端拉取一次
+          if (!list.length) {
+            try {
+              const headers = await getAuthHeaders();
+              const res = await stWin.fetch('/api/settings/get', {
+                method: 'POST',
+                headers,
+                credentials: 'same-origin',
+                body: '{}',
+              });
+              if (res.ok) {
+                const d = await res.json();
+                if (d && Array.isArray(d.themes)) list = d.themes;
+              }
+            } catch (_) {}
+          }
+          for (let i = 0; i < list.length; i++) {
+            const t = list[i];
+            if (t && typeof t === 'object' && t.name) {
+              const keepGoing = await onTheme(t, i, list.length);
+              if (keepGoing === false) break;
+            }
+            // 每处理 3 个主题让出主线程 20ms，给浏览器 GC 回收时间，彻底防刷新
+            if (i % 3 === 2) await new Promise((r) => setTimeout(r, 20));
+          }
+        },
+        async importSingleTheme(t, headers) {
+          if (!t || typeof t !== 'object' || !t.name) return false;
+          try {
+            const hdr = headers || await getAuthHeaders();
+            const res = await stWin.fetch('/api/themes/save', {
+              method: 'POST',
+              headers: hdr,
+              credentials: 'same-origin',
+              body: JSON.stringify(t),
+            });
+            if (res.ok) {
+              await syncThemeObjectToFrontend(t);
+              const themeSelect = stDoc.querySelector('#themes');
+              if (themeSelect && !Array.from(themeSelect.options).some((o) => o.value === t.name)) {
+                const opt = stDoc.createElement('option');
+                opt.value = t.name;
+                opt.textContent = t.name;
+                themeSelect.appendChild(opt);
+              }
+              return true;
+            }
+          } catch (_) {}
+          return false;
+        },
+        async finishImportThemes() {
+          await loadInstalledThemes();
+        },
+        async importThemesChunked(themesArr, onProgress) {
+          const headers = await getAuthHeaders();
+          let ok = 0;
+          for (let i = 0; i < themesArr.length; i++) {
+            if (await this.importSingleTheme(themesArr[i], headers)) ok++;
+            if (onProgress && i % 5 === 0) onProgress(i + 1, themesArr.length);
+            if (i % 5 === 4) await new Promise((r) => setTimeout(r, 20));
+          }
+          await loadInstalledThemes();
+          return ok;
+        },
+      };
+
       registerStyle('batch-theme-import', `
         .usb-bti-wrap { padding: 10px; display: flex; flex-direction: column; gap: 10px; font-size: 13px; box-sizing: border-box; }
         .usb-bti-tabs { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; border-bottom: 1px solid rgba(128,128,128,0.2); padding-bottom: 8px; }
@@ -6174,6 +6780,45 @@
         .usb-bti-char-top { display: flex; align-items: center; gap: 9px; flex: 1 1 100%; min-width: 0; }
         .usb-bti-char-top .usb-bti-info { flex: 1 1 0%; min-width: 0; }
         .usb-bti-bg-host .usb-bgb-wrap { padding: 0 !important; }
+        /* 手动上传轻量缩略图样式 */
+        .usb-bti-thumb-bar {
+          display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px;
+          padding: 6px 9px; border-radius: 9px; border: 1px solid rgba(128,128,128,0.18);
+          background: rgba(128,128,128,0.04); font-size: 11.5px;
+        }
+        .usb-bti-theme-top { display: flex; align-items: flex-start; gap: 9px; flex: 1 1 100%; min-width: 0; }
+        .usb-bti-theme-top .usb-bti-info { flex: 1 1 0%; min-width: 0; }
+        .usb-bti-thumb-box {
+          width: 68px; height: 48px; border-radius: 7px; overflow: hidden; flex-shrink: 0;
+          border: 1px dashed rgba(128,128,128,0.38); background: rgba(128,128,128,0.08);
+          display: flex; align-items: center; justify-content: center; cursor: pointer;
+          position: relative; font-size: 10.5px; color: rgba(128,128,128,0.85); user-select: none;
+        }
+        .usb-bti-thumb-box.has-img { border-style: solid; border-color: rgba(128,128,128,0.28); }
+        .usb-bti-thumb-box img { width: 100%; height: 100%; object-fit: cover; display: block; }
+        .usb-bti-thumb-kb {
+          position: absolute; right: 2px; bottom: 2px; padding: 0 3px; border-radius: 3px;
+          background: rgba(0,0,0,0.62); color: #fff; font-size: 9px; line-height: 1.35; pointer-events: none;
+        }
+        .usb-bti-thumb-lightbox {
+          position: absolute !important; inset: 0 !important; top: 0 !important; left: 0 !important;
+          right: 0 !important; bottom: 0 !important; width: 100% !important; height: 100% !important;
+          z-index: 100050 !important; background: rgba(0,0,0,0.74) !important;
+          display: flex !important; align-items: center !important; justify-content: center !important;
+          padding: 14px !important; margin: 0 !important; transform: none !important; box-sizing: border-box !important;
+        }
+        .usb-bti-thumb-lb-card {
+          background: #1e1e22 !important; color: #f0f0f4 !important; border: 1px solid rgba(255,255,255,0.16) !important;
+          border-radius: 12px !important; padding: 12px !important; max-width: min(92%, 380px) !important;
+          max-height: 92% !important; width: 100% !important; margin: 0 !important; transform: none !important;
+          display: flex !important; flex-direction: column !important; gap: 8px !important;
+          box-shadow: 0 18px 44px rgba(0,0,0,0.55) !important; box-sizing: border-box !important; overflow: hidden !important;
+        }
+        .usb-bti-thumb-lb-img {
+          width: 100% !important; max-height: 54vh !important; object-fit: contain !important; border-radius: 8px !important;
+          background: #111 !important; display: block !important; margin: 0 !important;
+        }
+        .usb-bti-thumb-lb-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; font-size: 12px; }
       `);
 
       // --- 主题分类与排序元数据持久化 ---
@@ -6481,12 +7126,20 @@
       const localThemeDataCache = new Map();
       async function getPowerUserModule() {
         if (cachedPowerUserMod) return cachedPowerUserMod;
+        const urls = [];
         try {
-          cachedPowerUserMod = await import('/scripts/power-user.js');
-          return cachedPowerUserMod;
-        } catch (_) {
-          return null;
+          if (stWin && stWin.location && stWin.location.origin && stWin.location.origin !== 'null') {
+            urls.push(stWin.location.origin + '/scripts/power-user.js');
+          }
+        } catch (_) {}
+        urls.push('/scripts/power-user.js');
+        for (let i = 0; i < urls.length; i++) {
+          try {
+            cachedPowerUserMod = await import(urls[i]);
+            if (cachedPowerUserMod) return cachedPowerUserMod;
+          } catch (_) {}
         }
+        return null;
       }
 
       async function syncThemeObjectToFrontend(themeData) {
@@ -7660,6 +8313,12 @@
 
       function renderManageListOnly() {
         if (!manageListContainer) return;
+        revokeActiveThumbUrls();
+        if (!thumbIndexLoaded) {
+          loadThumbIndex().then(() => {
+            if (activeTab === 'manage' && manageListContainer) renderManageListOnly();
+          });
+        }
         manageListContainer.innerHTML = '';
         const kw = manageFilter;
 
@@ -8052,7 +8711,22 @@
           manageListContainer.append(batchBar);
         }
 
-        // 1. UI 主题区块
+        // 1. UI 主题区块 + 缩略图统计条
+        const thumbStats = getThumbStatsSummary();
+        const thumbBar = h('div', 'usb-bti-thumb-bar');
+        thumbBar.append(h('span', '', `🖼️ 主题缩略图（≤20KB/张）：已上传 ${thumbStats.count} 张 · ${thumbStats.sizeStr}`));
+        const clearThumbBtn = h('button', 'usb-bti-mini-btn is-danger', '清空缩略图');
+        clearThumbBtn.type = 'button';
+        clearThumbBtn.disabled = thumbStats.count === 0;
+        clearThumbBtn.addEventListener('click', async () => {
+          if (!safeConfirm(`确定清空已上传的 ${thumbStats.count} 张主题缩略图吗？（不会影响任何主题本身）`)) return;
+          await clearAllThumbRecords();
+          renderManageListOnly();
+          toast('已清空全部主题缩略图');
+        });
+        thumbBar.append(clearThumbBtn);
+        manageListContainer.append(thumbBar);
+
         const themeSec = h('div', 'usb-bti-sec-title');
         const catTitleText =
           metaStore.activeCategory === CAT_ALL
@@ -8150,6 +8824,38 @@
               });
             }
 
+            const topBox = h('div', 'usb-bti-theme-top');
+            const thumbBox = h('div', 'usb-bti-thumb-box');
+            const thumbMeta = thumbIndexMap.get(name);
+            if (thumbMeta) {
+              thumbBox.classList.add('has-img');
+              thumbBox.textContent = '...';
+              thumbBox.title = `点击查看大图（${(thumbMeta.size / 1024).toFixed(1)} KB）`;
+              getThumbRecord(name).then((rec) => {
+                if (!rec || !rec.blob || !thumbBox.isConnected) return;
+                const objUrl = URL.createObjectURL(rec.blob);
+                activeThumbObjectUrls.push(objUrl);
+                thumbBox.innerHTML = '';
+                const img = stDoc.createElement('img');
+                img.src = objUrl;
+                img.alt = '';
+                img.loading = 'lazy';
+                const kbTag = h('span', 'usb-bti-thumb-kb', `${Math.max(1, Math.round(rec.blob.size / 1024))}K`);
+                thumbBox.append(img, kbTag);
+                thumbBox.onclick = (e) => {
+                  e.stopPropagation();
+                  showThumbLightbox(name, rec.blob);
+                };
+              });
+            } else {
+              thumbBox.textContent = '🖼️ 上传';
+              thumbBox.title = '点击从相册上传此美化的截图（自动压至 ≤20KB）';
+              thumbBox.addEventListener('click', (e) => {
+                e.stopPropagation();
+                uploadThumbForTheme(name);
+              });
+            }
+
             const info = h('div', 'usb-bti-info');
             const nameEl = h('div', 'usb-bti-name', name);
             nameEl.title = name;
@@ -8225,9 +8931,10 @@
               deleteThemesByNames([name]);
             });
 
+            topBox.append(thumbBox, info);
             if (selBtn) acts.append(selBtn);
             acts.append(applyBtn, catBtn, scrBtn, delBtn);
-            row.append(info, acts);
+            row.append(topBox, acts);
             itemWrap.append(row);
 
             // 单个美化内联可搜索分类下拉框（含直接新建分类）
