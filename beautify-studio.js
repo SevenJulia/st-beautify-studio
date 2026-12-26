@@ -1,5 +1,5 @@
 /**
- * 美化工作台（真·融合一体版 · 单文件流式全量备份不跳过大美化+轻量缩略图 v64）
+ * 美化工作台（真·融合一体版 · 修复全量导入后美化无法切换与保存失败自动重试 v65）
  * 入口：酒馆魔棒菜单 -> 「美化工作台」（自带悬浮球、拖拽缩放、日夜间切换）
  * 侧边栏 6 大融合页面：
  * 1. CSS（代码高亮、自动补全、快捷符号、撤回/重做/重置）
@@ -68,7 +68,7 @@
   'use strict';
 
   // ========== 常量定义 ==========
-  const STUDIO_VERSION = 'v64';
+  const STUDIO_VERSION = 'v65';
   let hasShownVersionToast = false;
   function showStudioVersionToast(force = false) {
     if (!force && hasShownVersionToast) return;
@@ -344,7 +344,7 @@
   function injectBaseStyles(force = false) {
     const parentDoc = window.parent.document;
     let styleEl = parentDoc.getElementById(STYLE_ID);
-    if (styleEl && !force && styleEl.dataset.v64 === '1') return;
+    if (styleEl && !force && styleEl.dataset.v65 === '1') return;
 
     const styles = `
 
@@ -1373,7 +1373,7 @@
       styleEl.setAttribute('data-usb-ignore', '1');
       (parentDoc.head || parentDoc.documentElement).appendChild(styleEl);
     }
-    styleEl.dataset.v64 = '1';
+    styleEl.dataset.v65 = '1';
     styleEl.textContent = styles;
   }
 
@@ -2097,6 +2097,8 @@
               let flags = { needThemeRefresh: false, needBgRefresh: false, needMediaRefresh: false };
               let importedThumbs = 0;
               let importedThemes = 0;
+              let failedThemes = 0;
+              const failThemeSamples = [];
 
               if (isStreamFormat) {
                   // 2MB 切片流式读取 + 逐行解析写入，即使单文件 100MB+ 内存占用也极低，绝不触发刷新
@@ -2104,7 +2106,7 @@
                   const decoder = new TextDecoder('utf-8');
                   let offset = 0;
                   let carry = '';
-                  const authHeaders = (mode === 'full' && themeApi && typeof themeApi.getHeaders === 'function')
+                  let authHeaders = (mode === 'full' && themeApi && typeof themeApi.getHeaders === 'function')
                       ? await themeApi.getHeaders()
                       : null;
 
@@ -2125,11 +2127,18 @@
                               flags.needThemeRefresh = true;
                           }
                       } else if (rec.type === 'theme' && mode === 'full' && themeApi && typeof themeApi.importSingleTheme === 'function') {
-                          if (await themeApi.importSingleTheme(rec.data, authHeaders)) {
+                          const res = await themeApi.importSingleTheme(rec.data, authHeaders);
+                          if (res && res.ok) {
                               importedThemes++;
+                              if (res.headers) authHeaders = res.headers;
                               flags.needThemeRefresh = true;
+                          } else {
+                              failedThemes++;
+                              if (failThemeSamples.length < 3) {
+                                  failThemeSamples.push(`${(res && res.name) || '未知'}(${(res && res.reason) || '失败'})`);
+                              }
                           }
-                          if (importedThemes % 3 === 0) await new Promise((r) => setTimeout(r, 16));
+                          if ((importedThemes + failedThemes) % 3 === 0) await new Promise((r) => setTimeout(r, 20));
                       }
                   };
 
@@ -2175,9 +2184,12 @@
                           flags.needThemeRefresh = true;
                       }
                       if (Array.isArray(data.installedThemes) && data.installedThemes.length && themeApi && typeof themeApi.importThemesChunked === 'function') {
-                          importedThemes = await themeApi.importThemesChunked(data.installedThemes, (done, total) => {
+                          const r = await themeApi.importThemesChunked(data.installedThemes, (done, total) => {
                               setBackupStatus(`全量导入中：恢复美化主题 ${done}/${total}...`);
                           });
+                          importedThemes = (r && r.ok) || 0;
+                          failedThemes = (r && r.failed) || 0;
+                          if (r && Array.isArray(r.failSamples)) failThemeSamples.push(...r.failSamples);
                           flags.needThemeRefresh = true;
                       }
                   }
@@ -2185,8 +2197,13 @@
 
               finishBackupImportUI(flags);
               if (mode === 'full') {
-                  setBackupStatus(`全量导入完成：已恢复 ${importedThumbs} 张缩略图 · ${importedThemes} 个美化主题及全部配置`);
-                  toastr.success(`全量导入成功（含 ${importedThumbs} 张截图 · ${importedThemes} 个主题）`, '美化工作台');
+                  const failTxt = failedThemes > 0 ? `；另有 ${failedThemes} 个主题保存失败（${failThemeSamples.join(' / ')}）` : '（全部支持立刻切换，建议顺手刷新一次页面同步原生列表）';
+                  setBackupStatus(`全量导入完成：已恢复 ${importedThumbs} 张缩略图 · ${importedThemes} 个美化主题${failTxt}`);
+                  if (failedThemes > 0) {
+                      toastr.warning(`全量导入完成：成功 ${importedThemes} 个主题，失败 ${failedThemes} 个（${failThemeSamples[0] || ''}）`, '美化工作台');
+                  } else {
+                      toastr.success(`全量导入成功（含 ${importedThumbs} 张截图 · ${importedThemes} 个主题，可直接切换）`, '美化工作台');
+                  }
               } else {
                   setBackupStatus('轻量导入完成（已恢复全部配置与分组，已跳过截图与美化本体）');
                   toastr.success('轻量导入成功（已跳过截图与美化本体）', '美化工作台');
@@ -6558,42 +6575,73 @@
           }
         },
         async importSingleTheme(t, headers) {
-          if (!t || typeof t !== 'object' || !t.name) return false;
-          try {
-            const hdr = headers || await getAuthHeaders();
-            const res = await stWin.fetch('/api/themes/save', {
-              method: 'POST',
-              headers: hdr,
-              credentials: 'same-origin',
-              body: JSON.stringify(t),
-            });
-            if (res.ok) {
-              await syncThemeObjectToFrontend(t);
-              const themeSelect = stDoc.querySelector('#themes');
-              if (themeSelect && !Array.from(themeSelect.options).some((o) => o.value === t.name)) {
-                const opt = stDoc.createElement('option');
-                opt.value = t.name;
-                opt.textContent = t.name;
-                themeSelect.appendChild(opt);
+          if (!t || typeof t !== 'object') return { ok: false, reason: '无效主题对象' };
+          const themeName = extractThemeName(t);
+          if (!themeName) return { ok: false, reason: '缺少主题名称' };
+          const payload = { ...t, name: themeName };
+          const bodyStr = JSON.stringify(payload);
+          let hdr = headers || await getAuthHeaders();
+          let lastReason = '';
+
+          for (let attempt = 0; attempt < 2; attempt++) {
+            try {
+              const res = await stWin.fetch('/api/themes/save', {
+                method: 'POST',
+                headers: hdr,
+                credentials: 'same-origin',
+                body: bodyStr,
+              });
+              if (res.ok) {
+                await syncThemeObjectToFrontend(payload);
+                const themeSelect = stDoc.querySelector('#themes');
+                if (themeSelect && !Array.from(themeSelect.options).some((o) => o.value === themeName)) {
+                  const opt = stDoc.createElement('option');
+                  opt.value = themeName;
+                  opt.textContent = themeName;
+                  themeSelect.appendChild(opt);
+                }
+                return { ok: true, name: themeName, headers: hdr };
               }
-              return true;
+              const errTxt = await res.text().catch(() => '');
+              lastReason = `HTTP ${res.status}${errTxt ? ' ' + errTxt.slice(0, 30) : ''}`;
+              if (attempt === 0 && (res.status === 401 || res.status === 403 || res.status === 429 || res.status >= 500)) {
+                await new Promise((r) => setTimeout(r, 250));
+                hdr = await getAuthHeaders();
+                continue;
+              }
+              break;
+            } catch (e) {
+              lastReason = (e && e.message) || '网络异常';
+              if (attempt === 0) {
+                await new Promise((r) => setTimeout(r, 250));
+                continue;
+              }
             }
-          } catch (_) {}
-          return false;
+          }
+          return { ok: false, name: themeName, reason: lastReason || '保存失败' };
         },
         async finishImportThemes() {
           await loadInstalledThemes();
         },
         async importThemesChunked(themesArr, onProgress) {
-          const headers = await getAuthHeaders();
+          let headers = await getAuthHeaders();
           let ok = 0;
+          let failed = 0;
+          const failSamples = [];
           for (let i = 0; i < themesArr.length; i++) {
-            if (await this.importSingleTheme(themesArr[i], headers)) ok++;
+            const r = await this.importSingleTheme(themesArr[i], headers);
+            if (r && r.ok) {
+              ok++;
+              if (r.headers) headers = r.headers;
+            } else {
+              failed++;
+              if (failSamples.length < 3) failSamples.push(`${(r && r.name) || '#' + i}(${(r && r.reason) || '失败'})`);
+            }
             if (onProgress && i % 5 === 0) onProgress(i + 1, themesArr.length);
             if (i % 5 === 4) await new Promise((r) => setTimeout(r, 20));
           }
           await loadInstalledThemes();
-          return ok;
+          return { ok, failed, failSamples };
         },
       };
 
@@ -7168,25 +7216,28 @@
 
       async function applyThemeDataDirectly(themeName) {
         let themeObj = localThemeDataCache.get(themeName) || null;
-        if (!themeObj) {
+        const mod = await getPowerUserModule();
+        const modHasThemesArr = Boolean(mod && Array.isArray(mod.themes));
+        if (!themeObj && modHasThemesArr) {
           try {
-            const mod = await getPowerUserModule();
-            if (mod && Array.isArray(mod.themes)) {
-              themeObj = mod.themes.find((t) => extractThemeName(t) === themeName) || null;
-              if (themeObj) localThemeDataCache.set(themeName, themeObj);
-            }
+            themeObj = mod.themes.find((t) => extractThemeName(t) === themeName) || null;
+            if (themeObj) localThemeDataCache.set(themeName, themeObj);
           } catch (_) {}
         }
         if (!themeObj || typeof themeObj !== 'object') return false;
         await syncThemeObjectToFrontend(themeObj);
-        try {
-          const mod = await getPowerUserModule();
-          if (mod && typeof mod.applyTheme === 'function') {
+
+        // 仅当 power-user.js 确实导出了 themes 数组且里面已有此主题时，才委托给原生 mod.applyTheme
+        // 否则 power-user.js 内部私有 themes.find() 找不到新导入的主题会静默 return 导致切换完全无效
+        let nativeApplied = false;
+        if (modHasThemesArr && mod.themes.some((t) => extractThemeName(t) === themeName) && typeof mod.applyTheme === 'function') {
+          try {
             await mod.applyTheme(themeName);
-            return true;
-          }
-        } catch (_) {}
-        // 兜底：优先通过 SillyTavern.getContext() 写入 powerUserSettings 与持久化（兼容 ST 1.20.1+），同步回退旧版 window.power_user
+            nativeApplied = true;
+          } catch (_) {}
+        }
+
+        // 完整写入 powerUserSettings、全部 SmartTheme 配色/布局 CSS 变量与 custom_css，确保导入后无需刷新也能 100% 立即切换生效
         try {
           const stCtx = getSTContext();
           const pu =
@@ -7199,12 +7250,66 @@
             });
             pu.theme = themeName;
           }
-          if (typeof themeObj.custom_css === 'string') {
-            syncCustomCssToTavern(themeObj.custom_css);
+
+          if (!nativeApplied) {
+            const rootStyle = stDoc.documentElement && stDoc.documentElement.style;
+            const colorMap = [
+              ['main_text_color', '--SmartThemeBodyColor', '#main-text-color-picker'],
+              ['italics_text_color', '--SmartThemeEmColor', '#italics-color-picker'],
+              ['underline_text_color', '--SmartThemeUnderlineColor', '#underline-color-picker'],
+              ['quote_text_color', '--SmartThemeQuoteColor', '#quote-color-picker'],
+              ['shadow_color', '--SmartThemeShadowColor', '#shadow-color-picker'],
+              ['blur_tint_color', '--SmartThemeBlurTintColor', '#blur-tint-color-picker'],
+              ['chat_tint_color', '--SmartThemeChatTintColor', '#chat-tint-color-picker'],
+              ['user_mes_blur_tint_color', '--SmartThemeUserMesBlurTintColor', '#user-mes-blur-tint-color-picker'],
+              ['bot_mes_blur_tint_color', '--SmartThemeBotMesBlurTintColor', '#bot-mes-blur-tint-color-picker'],
+              ['border_color', '--SmartThemeBorderColor', '#border-color-picker'],
+            ];
+            colorMap.forEach(([key, cssVar, pickerSel]) => {
+              if (typeof themeObj[key] === 'string' && themeObj[key].trim()) {
+                if (rootStyle) rootStyle.setProperty(cssVar, themeObj[key]);
+                try {
+                  const pk = stDoc.querySelector(pickerSel);
+                  if (pk) pk.color = themeObj[key];
+                } catch (_) {}
+              }
+            });
+            if (rootStyle) {
+              if (themeObj.blur_strength !== undefined && themeObj.blur_strength !== null) {
+                rootStyle.setProperty('--blurStrength', `${themeObj.blur_strength}px`);
+              }
+              if (themeObj.shadow_width !== undefined && themeObj.shadow_width !== null) {
+                rootStyle.setProperty('--shadowWidth', `${themeObj.shadow_width}px`);
+              }
+              if (themeObj.font_scale !== undefined && themeObj.font_scale !== null) {
+                rootStyle.setProperty('--fontScale', String(themeObj.font_scale));
+              }
+              if (themeObj.chat_width !== undefined && themeObj.chat_width !== null) {
+                rootStyle.setProperty('--sheldWidth', `${themeObj.chat_width}vw`);
+              }
+            }
+            if (stDoc.body) {
+              if (themeObj.noShadows !== undefined) stDoc.body.classList.toggle('noShadows', Boolean(themeObj.noShadows));
+              if (themeObj.waifuMode !== undefined) stDoc.body.classList.toggle('waifuMode', Boolean(themeObj.waifuMode));
+              if (themeObj.fast_ui_mode !== undefined) stDoc.body.classList.toggle('no-blur', Boolean(themeObj.fast_ui_mode));
+              if (themeObj.reduced_motion !== undefined) stDoc.body.classList.toggle('reduced-motion', Boolean(themeObj.reduced_motion));
+              if (themeObj.compact_input_area !== undefined) stDoc.body.classList.toggle('compact-input-area', Boolean(themeObj.compact_input_area));
+            }
+            if (mod) {
+              ['applyThemeColor', 'applyBlurStrength', 'applyShadowWidth', 'applyFontScale', 'applyChatWidth', 'applyAvatarStyle', 'applyChatDisplay', 'applyNoShadows', 'applyWaifuMode', 'applyFastUIMode'].forEach((fn) => {
+                if (typeof mod[fn] === 'function') {
+                  try {
+                    if (fn === 'applyThemeColor') mod[fn]('main');
+                    else mod[fn]();
+                  } catch (_) {}
+                }
+              });
+            }
           }
-          if (typeof stWin.applyThemeColor === 'function') {
-            try { stWin.applyThemeColor('main'); } catch (_) {}
-          }
+
+          // 始终同步写入 custom_css（如果新主题不含 custom_css 则传空字符串，避免旧主题残留样式串场）
+          syncCustomCssToTavern(typeof themeObj.custom_css === 'string' ? themeObj.custom_css : '');
+
           if (stCtx && typeof stCtx.saveSettingsDebounced === 'function') {
             stCtx.saveSettingsDebounced();
           } else if (typeof stWin.saveSettingsDebounced === 'function') {
@@ -7212,7 +7317,7 @@
           }
           return true;
         } catch (_) {
-          return false;
+          return nativeApplied;
         }
       }
 
@@ -7265,12 +7370,18 @@
         }
         themeSelect.value = name;
         const EvtCtor = stWin.Event || Event;
+        const dispatchNativeThemeChange = () => {
+          if (stWin.$) {
+            try { stWin.$(themeSelect).val(name).trigger('change'); return; } catch (_) {}
+          }
+          themeSelect.dispatchEvent(new EvtCtor('change', { bubbles: true }));
+        };
         if (localThemeDataCache.has(name)) {
           applyThemeDataDirectly(name).then((ok) => {
-            if (!ok) themeSelect.dispatchEvent(new EvtCtor('change', { bubbles: true }));
+            if (!ok) dispatchNativeThemeChange();
           });
         } else {
-          themeSelect.dispatchEvent(new EvtCtor('change', { bubbles: true }));
+          dispatchNativeThemeChange();
         }
         stWin.setTimeout(() => syncScriptsForTheme(name, { showNotice: true }), 180);
         if (typeof stWin.__USB_ON_THEME_SWITCHED__ === 'function') stWin.__USB_ON_THEME_SWITCHED__();
