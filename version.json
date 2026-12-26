@@ -1,7 +1,7 @@
 {
-  "version": "68",
+  "version": "69",
   "ref": "main",
   "entry": "beautify-studio.js",
   "updatedAt": "2026-12-26",
-  "notes": "修复全量导出时部分主题丢失 custom_css 的问题：改为优先从服务端 /api/settings/get 直读磁盘完整主题 JSON 并与内存合并取最完整版本，导出完成时显示含 CSS 主题数"
+  "notes": "精简回归 v62 轻量配置导入/导出（设置、分组、绑定、CSS块、方案与笔记，秒级备份不卡顿），保留手动上传轻量缩略图与大图预览"
 }

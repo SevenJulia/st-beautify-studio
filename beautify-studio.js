@@ -1,5 +1,5 @@
 /**
- * 美化工作台（真·融合一体版 · 全量导出优先从服务端直读完整主题JSON防止丢失CSS v68）
+ * 美化工作台（真·融合一体版 · 精简回归v62轻量配置备份 + 手动轻量缩略图 v69）
  * 入口：酒馆魔棒菜单 -> 「美化工作台」（自带悬浮球、拖拽缩放、日夜间切换）
  * 侧边栏 6 大融合页面：
  * 1. CSS（代码高亮、自动补全、快捷符号、撤回/重做/重置）
@@ -68,7 +68,7 @@
   'use strict';
 
   // ========== 常量定义 ==========
-  const STUDIO_VERSION = 'v68';
+  const STUDIO_VERSION = 'v69';
   let hasShownVersionToast = false;
   function showStudioVersionToast(force = false) {
     if (!force && hasShownVersionToast) return;
@@ -344,7 +344,7 @@
   function injectBaseStyles(force = false) {
     const parentDoc = window.parent.document;
     let styleEl = parentDoc.getElementById(STYLE_ID);
-    if (styleEl && !force && styleEl.dataset.v68 === '1') return;
+    if (styleEl && !force && styleEl.dataset.v69 === '1') return;
 
     const styles = `
 
@@ -476,8 +476,8 @@
       #${PANEL_ID} .sym-action-btn i { font-size: var(--icon-size) !important; color: #8a8a8e !important; transition: color 0.2s !important; }
       #${PANEL_ID} .sym-action-btn:hover i { color: #ececec !important; }
       #${PANEL_ID} .sym-action-btn.active i { color: #5c8cff !important; }
-      #${PANEL_ID} #st-import-lite-btn span, #${PANEL_ID} #st-import-full-btn span, #${PANEL_ID} #st-export-lite-btn span, #${PANEL_ID} #st-export-full-btn span { color: #ececec !important; font-size: var(--ui-font-size) !important; transition: color 0.2s !important; font-family: inherit; }
-      #${PANEL_ID} #st-import-lite-btn i, #${PANEL_ID} #st-import-full-btn i, #${PANEL_ID} #st-export-lite-btn i, #${PANEL_ID} #st-export-full-btn i { color: #ececec !important; font-size: var(--icon-size) !important; margin-right: 8px !important; transition: color 0.2s !important; }
+      #${PANEL_ID} #st-import-btn span, #${PANEL_ID} #st-export-btn span { color: #ececec !important; font-size: var(--ui-font-size) !important; transition: color 0.2s !important; font-family: inherit; }
+      #${PANEL_ID} #st-import-btn i, #${PANEL_ID} #st-export-btn i { color: #ececec !important; font-size: var(--icon-size) !important; margin-right: 8px !important; transition: color 0.2s !important; }
       #${PANEL_ID} #st-import-btn:hover span, #${PANEL_ID} #st-export-btn:hover span { color: #fff !important; }
       #${PANEL_ID} #st-import-btn:hover i, #${PANEL_ID} #st-export-btn:hover i { color: #fff !important; }
       #${PANEL_ID} .vce-set-input { width:80px !important; background:#333339 !important; color:#ececec !important; border: none; padding:5px !important; border-radius:3px !important; text-align:center !important; outline:none !important; font-size:calc(var(--ui-font-size) - 1px) !important; box-shadow:none !important; margin:0 !important; transition: border-color 0.2s; font-family: inherit; }
@@ -1373,7 +1373,7 @@
       styleEl.setAttribute('data-usb-ignore', '1');
       (parentDoc.head || parentDoc.documentElement).appendChild(styleEl);
     }
-    styleEl.dataset.v68 = '1';
+    styleEl.dataset.v69 = '1';
     styleEl.textContent = styles;
   }
 
@@ -1555,18 +1555,14 @@
                         <div class="settings-block">
                             <div class="settings-block-header collapsed">
                                 <i class="fa-solid fa-chevron-down settings-arrow"></i>
-                                <span class="settings-title-text">配置文件（轻量 / 全量备份）</span>
+                                <span class="settings-title-text">配置文件（轻量备份）</span>
                             </div>
                             <div class="settings-block-body" style="display:none; padding:15px 15px;">
-                                <div style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:10px;">
-                                    <button id="st-export-lite-btn" class="vce-btn" style="width:auto !important; padding:0 16px !important;" title="仅导出设置/分组/绑定/CSS块/方案/笔记（不含截图与美化本体，体积极小）"><i class="fa-solid fa-feather"></i><span>轻量导出</span></button>
-                                    <button id="st-export-full-btn" class="vce-btn" style="width:auto !important; padding:0 16px !important;" title="导出全部配置 + 所有已上传缩略图 + 所有已安装美化主题（分片防刷新）"><i class="fa-solid fa-box-archive"></i><span>全量导出</span></button>
+                                <div style="display:flex; gap:12px; flex-wrap:wrap;">
+                                    <button id="st-import-btn" class="vce-btn" style="width:auto !important; padding:0 30px !important;" title="导入配置、分组、绑定、CSS块、方案与笔记"><i class="fa-solid fa-file-import"></i><span>导入</span></button>
+                                    <button id="st-export-btn" class="vce-btn" style="width:auto !important; padding:0 30px !important;" title="轻量导出配置、分组、绑定、CSS块、方案与笔记（不含美化本体与截图）"><i class="fa-solid fa-file-export"></i><span>导出</span></button>
                                 </div>
-                                <div style="display:flex; gap:10px; flex-wrap:wrap;">
-                                    <button id="st-import-lite-btn" class="vce-btn" style="width:auto !important; padding:0 16px !important;" title="仅导入配置/分组/绑定/CSS块/方案/笔记，跳过截图与美化本体"><i class="fa-solid fa-file-import"></i><span>轻量导入</span></button>
-                                    <button id="st-import-full-btn" class="vce-btn" style="width:auto !important; padding:0 16px !important;" title="导入全部配置 + 缩略图 + 美化主题（分批写入防刷新）"><i class="fa-solid fa-cloud-arrow-up"></i><span>全量导入</span></button>
-                                </div>
-                                <div id="st-backup-status" style="margin-top:8px; font-size:12px; opacity:0.78; line-height:1.45;">提示：轻量备份不含截图与美化本体；全量备份采用单文件流式打包（NDJSON），包含所有大美化与全部截图、一个不漏，导入导出均逐条流式读写，防止手机内存爆掉刷新。</div>
+                                <div id="st-backup-status" style="margin-top:8px; font-size:12px; opacity:0.78; line-height:1.45;">仅备份工作台设置、分组、角色/背景/脚本绑定、CSS 块、方案与笔记（体积仅几 KB，秒级完成）。</div>
                             </div>
                         </div>
                         
@@ -1833,9 +1829,6 @@
           }
       });
 
-      let pendingImportMode = 'lite'; // 'lite' | 'full'
-      let isBackupBusy = false;
-
       const setBackupStatus = (msg) => {
           const el = parentDoc.getElementById('st-backup-status');
           if (el) el.textContent = msg;
@@ -1882,361 +1875,126 @@
           };
       };
 
-      const triggerBlobDownload = (blob, filename) => {
-          const url = URL.createObjectURL(blob);
-          const a = parentDoc.createElement('a');
-          a.href = url;
-          a.download = filename;
-          a.click();
-          setTimeout(() => { try { URL.revokeObjectURL(url); } catch (_) {} }, 4000);
-      };
-
-      // 轻量导出：不含缩略图与美化主题本体
-      parent$('#st-export-lite-btn').off('click').on('click', () => {
-          if (isBackupBusy) return;
+      parent$('#st-export-btn').off('click').on('click', () => {
           try {
               const data = collectLiteBackupObject();
               const json = JSON.stringify(data, null, 2);
               const blob = new Blob([json], { type: 'application/json' });
-              triggerBlobDownload(blob, 'BeautifyStudio_Lite_Backup.json');
+              const url = URL.createObjectURL(blob);
+              const a = parentDoc.createElement('a');
+              a.href = url;
+              a.download = 'BeautifyStudio_Lite_Backup.json';
+              a.click();
+              setTimeout(() => { try { URL.revokeObjectURL(url); } catch (_) {} }, 4000);
               const kb = (blob.size / 1024).toFixed(1);
-              setBackupStatus(`轻量导出完成（${kb} KB，不含缩略图与美化本体）`);
-              toastr.success(`轻量备份已导出（${kb} KB）`, '美化工作台');
-          } catch (err) {
-              toastr.error('轻量导出失败', '美化工作台');
+              setBackupStatus(`轻量备份已导出（${kb} KB）`);
+              toastr.success(`配置已导出（${kb} KB）`, '美化工作台');
+          } catch (_) {
+              toastr.error('导出失败', '美化工作台');
           }
       });
 
-      // 全量导出：单文件 NDJSON 流式分块打包（不跳过任何大美化，每 1MB 刷入原生 Blob 释放 JS 堆内存，防手机 OOM 刷新）
-      parent$('#st-export-full-btn').off('click').on('click', async () => {
-          if (isBackupBusy) return;
-          isBackupBusy = true;
-          try {
-              setBackupStatus('正在准备单文件全量备份（流式打包中，请勿关闭页面）...');
-              const baseObj = collectLiteBackupObject();
-              baseObj.backupVersion = 4;
-              baseObj.backupMode = 'full';
-
-              const blobParts = [];
-              let textBuf = [];
-              let bufBytes = 0;
-              let totalBytes = 0;
-              const FLUSH_THRESHOLD = 1024 * 1024; // 每满 1MB 刷成独立原生 Blob，立即释放 JS 字符串内存
-
-              const pushLine = (lineStr) => {
-                  const s = lineStr + '\n';
-                  textBuf.push(s);
-                  bufBytes += s.length;
-                  totalBytes += s.length;
-                  if (bufBytes >= FLUSH_THRESHOLD) {
-                      blobParts.push(new Blob(textBuf, { type: 'text/plain;charset=utf-8' }));
-                      textBuf = [];
-                      bufBytes = 0;
-                  }
-              };
-              const flushNow = () => {
-                  if (textBuf.length) {
-                      blobParts.push(new Blob(textBuf, { type: 'text/plain;charset=utf-8' }));
-                      textBuf = [];
-                      bufBytes = 0;
-                  }
-              };
-
-              // 第 1 行：配置元数据
-              pushLine(JSON.stringify({ _usb_stream: 1, backupVersion: 4, backupMode: 'full', type: 'meta', data: baseObj }));
-              let thumbCount = 0;
-              let themeCount = 0;
-
-              // 第 2 段：逐条流式写入全部缩略图
-              const thumbApi = (window.parent || window).__USB_THUMB_API__;
-              if (thumbApi && typeof thumbApi.exportAllThumbsChunked === 'function') {
-                  await thumbApi.exportAllThumbsChunked(async (name, dataUrl, idx, total) => {
-                      pushLine(JSON.stringify({ _usb_stream: 1, type: 'thumb', name, dataUrl }));
-                      thumbCount++;
-                      if (idx % 10 === 0) {
-                          setBackupStatus(`全量导出中：缩略图 ${idx + 1}/${total}（已打包 ${(totalBytes / (1024 * 1024)).toFixed(2)} MB）...`);
-                      }
-                      return true;
-                  });
-              }
-
-              // 第 3 段：逐条流式写入全部绑定的背景图文件
-              let bgFileCount = 0;
-              const bgBackupApi = (window.parent || window).__USB_BG_BACKUP_API__;
-              if (bgBackupApi && typeof bgBackupApi.exportBoundBgFilesChunked === 'function') {
-                  await bgBackupApi.exportBoundBgFilesChunked(async (fileName, dataUrl, idx, total) => {
-                      pushLine(JSON.stringify({ _usb_stream: 1, type: 'bgfile', name: fileName, dataUrl }));
-                      bgFileCount++;
-                      setBackupStatus(`全量导出中：背景图 ${idx + 1}/${total}（已打包 ${(totalBytes / (1024 * 1024)).toFixed(2)} MB）...`);
-                      return true;
-                  });
-              }
-
-              // 第 4 段：逐条流式写入全部 UI 主题（优先直读服务端完整 JSON，确保包含完整 CSS）
-              let themeWithCssCount = 0;
-              const themeApi = (window.parent || window).__USB_THEME_BACKUP_API__;
-              if (themeApi && typeof themeApi.exportThemesChunked === 'function') {
-                  await themeApi.exportThemesChunked(async (themeObj, idx, total) => {
-                      if (themeObj && typeof themeObj.custom_css === 'string' && themeObj.custom_css.trim().length > 0) {
-                          themeWithCssCount++;
-                      }
-                      pushLine(JSON.stringify({ _usb_stream: 1, type: 'theme', data: themeObj }));
-                      themeCount++;
-                      if (idx % 5 === 0 || idx === total - 1) {
-                          setBackupStatus(`全量导出中：主题 ${idx + 1}/${total}（含CSS:${themeWithCssCount}，已打包 ${(totalBytes / (1024 * 1024)).toFixed(2)} MB）...`);
-                      }
-                      return true;
-                  });
-              }
-
-              flushNow();
-              const finalBlob = new Blob(blobParts, { type: 'application/json' });
-              blobParts.length = 0;
-              triggerBlobDownload(finalBlob, 'BeautifyStudio_Full_Backup.json');
-              const mbStr = (finalBlob.size / (1024 * 1024)).toFixed(2);
-              setBackupStatus(`单文件全量导出完成：${mbStr} MB · 含 ${thumbCount} 张缩略图 · ${bgFileCount} 张背景图 · ${themeCount} 个主题（其中 ${themeWithCssCount} 个含完整 CSS）`);
-              toastr.success(`单文件全量备份已导出（${mbStr} MB，${themeCount} 个主题中 ${themeWithCssCount} 个含 CSS）`, '美化工作台');
-          } catch (err) {
-              setBackupStatus('全量导出失败，请重试或使用「轻量导出」');
-              toastr.error('全量导出失败', '美化工作台');
-          } finally {
-              isBackupBusy = false;
-          }
-      });
-
-      parent$('#st-import-lite-btn').off('click').on('click', () => {
-          if (isBackupBusy) return;
-          pendingImportMode = 'lite';
+      parent$('#st-import-btn').off('click').on('click', () => {
           parent$('#st-file-input').click();
       });
-
-      parent$('#st-import-full-btn').off('click').on('click', () => {
-          if (isBackupBusy) return;
-          pendingImportMode = 'full';
-          parent$('#st-file-input').click();
-      });
-
-      const applyMetaBackupObject = (data) => {
-          if (!data || typeof data !== 'object') return { needThemeRefresh: false, needBgRefresh: false, needMediaRefresh: false };
-          if (data.memoData) memoData = data.memoData;
-          if (data.settings) appSettings = { ...DEFAULT_SETTINGS, ...data.settings };
-          const stStore = window.parent.localStorage || localStorage;
-          let needThemeRefresh = false;
-          let needBgRefresh = false;
-          let needMediaRefresh = false;
-          if (data.themeMeta && typeof data.themeMeta === 'object') {
-              try { stStore.setItem('USB_BTI_ThemeMeta_v1', JSON.stringify(data.themeMeta)); } catch (_) {}
-              needThemeRefresh = true;
-          }
-          if (data.charBindings && typeof data.charBindings === 'object') {
-              try { stStore.setItem('USB_BTI_CharBindings_v1', JSON.stringify(data.charBindings)); } catch (_) {}
-              needThemeRefresh = true;
-          }
-          if (data.scriptBindings && typeof data.scriptBindings === 'object') {
-              try { stStore.setItem('USB_BTI_ScriptBindings_v1', JSON.stringify(data.scriptBindings)); } catch (_) {}
-              needThemeRefresh = true;
-          }
-          if (data.cssLibrary && typeof data.cssLibrary === 'object') {
-              try { stStore.setItem('USB_BTI_CSS_Library_v1', JSON.stringify(data.cssLibrary)); } catch (_) {}
-              needThemeRefresh = true;
-          }
-          if (Array.isArray(data.themeSchemes)) {
-              try { stStore.setItem('USB_BTI_ThemeSchemes_v1', JSON.stringify(data.themeSchemes)); } catch (_) {}
-              needThemeRefresh = true;
-          }
-          if (data.activeScheme && typeof data.activeScheme === 'object' && data.activeScheme.schemeId) {
-              try { stStore.setItem('USB_BTI_ActiveScheme_v1', JSON.stringify(data.activeScheme)); } catch (_) {}
-              needThemeRefresh = true;
-          }
-          if (Array.isArray(data.bgRecentUploads)) {
-              try { stStore.setItem('ST_Theme_BG_Binder_Recent_v1', JSON.stringify(data.bgRecentUploads)); } catch (_) {}
-              needBgRefresh = true;
-          }
-          if (data.bgConfig && typeof data.bgConfig === 'object') {
-              try { stStore.setItem('ST_Theme_BG_Binder_Config_v1', JSON.stringify(data.bgConfig)); } catch (_) {}
-              needBgRefresh = true;
-          }
-          if (data.mediaOriginMap && typeof data.mediaOriginMap === 'object') {
-              try { stStore.setItem('USB_MediaSwapper_OriginMap_v1', JSON.stringify(data.mediaOriginMap)); } catch (_) {}
-              needMediaRefresh = true;
-          }
-          if (data.mediaWebpDefault !== undefined && data.mediaWebpDefault !== null) {
-              try { stStore.setItem('USB_MediaSwapper_WebpDefault_v1', String(data.mediaWebpDefault)); } catch (_) {}
-              needMediaRefresh = true;
-          }
-          if (data.uiTheme === 'light' || data.uiTheme === 'dark') {
-              try { stStore.setItem('quickCssTheme_ST', data.uiTheme); } catch (_) {}
-              if (typeof window.parent.__USB_APPLY_UI_THEME__ === 'function') {
-                  window.parent.__USB_APPLY_UI_THEME__(data.uiTheme === 'light');
-              }
-          }
-          return { needThemeRefresh, needBgRefresh, needMediaRefresh };
-      };
-
-      const finishBackupImportUI = ({ needBgRefresh, needThemeRefresh, needMediaRefresh }) => {
-          if (needBgRefresh && fusedInstances.bg && typeof fusedInstances.bg.onRefresh === 'function') {
-              fusedInstances.bg.onRefresh();
-          }
-          if (needThemeRefresh && fusedInstances.themes && typeof fusedInstances.themes.onRefresh === 'function') {
-              fusedInstances.themes.onRefresh();
-          }
-          if (needMediaRefresh && fusedInstances.media && typeof fusedInstances.media.onRefresh === 'function') {
-              fusedInstances.media.onRefresh(true);
-          }
-          saveMemoData();
-          saveSettings();
-          renderMemo();
-          renderSymbolsBar();
-          renderSettingsSymbols();
-          refreshCodeTargetSelect(true);
-          parent$('#set-font-size').val(appSettings.fontSize);
-          parent$('#set-ui-font-size').val(appSettings.uiFontSize);
-          parent$('#set-icon-size').val(appSettings.iconSize);
-          parent$('#set-sym-size').val(appSettings.symSize);
-          applySizes();
-      };
 
       parent$('#st-file-input').off('change').on('change', async function(e) {
           const file = e.target.files[0];
           if (!file) return;
-          isBackupBusy = true;
-          const mode = pendingImportMode;
-          const sizeMB = (file.size / (1024 * 1024)).toFixed(2);
-          setBackupStatus(`正在检测备份文件（${sizeMB} MB）...`);
-
           try {
               const headText = await file.slice(0, 256).text();
-              const isStreamFormat = headText.trimStart().startsWith('{"_usb_stream":1');
-              const thumbApi = (window.parent || window).__USB_THUMB_API__;
-              const themeApi = (window.parent || window).__USB_THEME_BACKUP_API__;
-
-              let flags = { needThemeRefresh: false, needBgRefresh: false, needMediaRefresh: false };
-              let importedThumbs = 0;
-              let importedBgFiles = 0;
-              let importedThemes = 0;
-              let failedThemes = 0;
-              const failThemeSamples = [];
-              const bgBackupApi = (window.parent || window).__USB_BG_BACKUP_API__;
-
-              if (isStreamFormat) {
-                  // 2MB 切片流式读取 + 逐行解析写入，即使单文件 100MB+ 内存占用也极低，绝不触发刷新
-                  const CHUNK_SIZE = 2 * 1024 * 1024;
-                  const decoder = new TextDecoder('utf-8');
-                  let offset = 0;
-                  let carry = '';
-                  let authHeaders = (mode === 'full' && themeApi && typeof themeApi.getHeaders === 'function')
-                      ? await themeApi.getHeaders()
-                      : null;
-
-                  const processLine = async (rawLine) => {
-                      const line = rawLine.trim();
-                      if (!line) return;
-                      let rec = null;
-                      try { rec = JSON.parse(line); } catch (_) { return; }
-                      if (!rec || typeof rec !== 'object') return;
-                      if (rec.type === 'meta' && rec.data) {
-                          const f = applyMetaBackupObject(rec.data);
-                          flags.needThemeRefresh = flags.needThemeRefresh || f.needThemeRefresh;
-                          flags.needBgRefresh = flags.needBgRefresh || f.needBgRefresh;
-                          flags.needMediaRefresh = flags.needMediaRefresh || f.needMediaRefresh;
-                      } else if (rec.type === 'thumb' && mode === 'full' && thumbApi && typeof thumbApi.importSingleThumb === 'function') {
-                          if (await thumbApi.importSingleThumb(rec.name, rec.dataUrl)) {
-                              importedThumbs++;
-                              flags.needThemeRefresh = true;
-                          }
-                      } else if (rec.type === 'bgfile' && mode === 'full' && bgBackupApi && typeof bgBackupApi.importSingleBgFile === 'function') {
-                          if (await bgBackupApi.importSingleBgFile(rec.name, rec.dataUrl)) {
-                              importedBgFiles++;
-                              flags.needBgRefresh = true;
-                          }
-                          await new Promise((r) => setTimeout(r, 20));
-                      } else if (rec.type === 'theme' && mode === 'full' && themeApi && typeof themeApi.importSingleTheme === 'function') {
-                          const res = await themeApi.importSingleTheme(rec.data, authHeaders);
-                          if (res && res.ok) {
-                              importedThemes++;
-                              if (res.headers) authHeaders = res.headers;
-                              flags.needThemeRefresh = true;
-                          } else {
-                              failedThemes++;
-                              if (failThemeSamples.length < 3) {
-                                  failThemeSamples.push(`${(res && res.name) || '未知'}(${(res && res.reason) || '失败'})`);
-                              }
-                          }
-                          if ((importedThemes + failedThemes) % 3 === 0) await new Promise((r) => setTimeout(r, 20));
-                      }
-                  };
-
-                  while (offset < file.size) {
-                      const slice = file.slice(offset, Math.min(offset + CHUNK_SIZE, file.size));
-                      const buf = await slice.arrayBuffer();
-                      offset += buf.byteLength;
-                      const chunkStr = decoder.decode(buf, { stream: offset < file.size });
-                      const parts = (carry + chunkStr).split('\n');
-                      carry = parts.pop() || '';
-
-                      for (let i = 0; i < parts.length; i++) {
-                          await processLine(parts[i]);
-                      }
-                      const pct = Math.min(100, Math.round((offset / Math.max(1, file.size)) * 100));
-                      setBackupStatus(
-                          mode === 'full'
-                              ? `流式全量导入中 (${pct}%)：已恢复 ${importedThumbs} 张缩略图 · ${importedBgFiles} 张背景图 · ${importedThemes} 个主题...`
-                              : `流式轻量导入中 (${pct}%)：正在提取配置并跳过截图/背景/美化...`
-                      );
-                      // 若为轻量导入且已读完 meta 行，直接提前结束，无需继续扫描几十 MB 的主题数据！
-                      if (mode === 'lite' && (flags.needThemeRefresh || flags.needBgRefresh || flags.needMediaRefresh)) {
-                          break;
-                      }
-                      await new Promise((r) => setTimeout(r, 12));
-                  }
-                  if (mode === 'full' && carry.trim()) {
-                      await processLine(carry);
-                  }
-                  if (mode === 'full' && importedThemes > 0 && themeApi && typeof themeApi.finishImportThemes === 'function') {
-                      await themeApi.finishImportThemes();
-                  }
+              let data = null;
+              if (headText.trimStart().startsWith('{"_usb_stream":1')) {
+                  // 兼容旧版流式全量文件：只读第一行 meta 配置，秒级完成
+                  const firstChunk = await file.slice(0, Math.min(file.size, 2 * 1024 * 1024)).text();
+                  const firstLine = firstChunk.split('\n')[0].trim();
+                  const rec = JSON.parse(firstLine);
+                  data = rec && rec.data ? rec.data : null;
               } else {
-                  // 兼容旧版标准 JSON 备份文件
-                  const text = await file.text();
-                  const data = JSON.parse(text);
-                  flags = applyMetaBackupObject(data);
-                  if (mode === 'full') {
-                      if (data.themeThumbs && typeof data.themeThumbs === 'object' && thumbApi && typeof thumbApi.importThumbsChunked === 'function') {
-                          importedThumbs = await thumbApi.importThumbsChunked(data.themeThumbs, (done, total) => {
-                              setBackupStatus(`全量导入中：恢复缩略图 ${done}/${total}...`);
-                          });
-                          flags.needThemeRefresh = true;
-                      }
-                      if (Array.isArray(data.installedThemes) && data.installedThemes.length && themeApi && typeof themeApi.importThemesChunked === 'function') {
-                          const r = await themeApi.importThemesChunked(data.installedThemes, (done, total) => {
-                              setBackupStatus(`全量导入中：恢复美化主题 ${done}/${total}...`);
-                          });
-                          importedThemes = (r && r.ok) || 0;
-                          failedThemes = (r && r.failed) || 0;
-                          if (r && Array.isArray(r.failSamples)) failThemeSamples.push(...r.failSamples);
-                          flags.needThemeRefresh = true;
-                      }
+                  data = JSON.parse(await file.text());
+              }
+              if (!data || typeof data !== 'object') throw new Error('invalid');
+
+              if (data.memoData) memoData = data.memoData;
+              if (data.settings) appSettings = { ...DEFAULT_SETTINGS, ...data.settings };
+              const stStore = window.parent.localStorage || localStorage;
+              let needThemeRefresh = false;
+              let needBgRefresh = false;
+              let needMediaRefresh = false;
+              if (data.themeMeta && typeof data.themeMeta === 'object') {
+                  try { stStore.setItem('USB_BTI_ThemeMeta_v1', JSON.stringify(data.themeMeta)); } catch (_) {}
+                  needThemeRefresh = true;
+              }
+              if (data.charBindings && typeof data.charBindings === 'object') {
+                  try { stStore.setItem('USB_BTI_CharBindings_v1', JSON.stringify(data.charBindings)); } catch (_) {}
+                  needThemeRefresh = true;
+              }
+              if (data.scriptBindings && typeof data.scriptBindings === 'object') {
+                  try { stStore.setItem('USB_BTI_ScriptBindings_v1', JSON.stringify(data.scriptBindings)); } catch (_) {}
+                  needThemeRefresh = true;
+              }
+              if (data.cssLibrary && typeof data.cssLibrary === 'object') {
+                  try { stStore.setItem('USB_BTI_CSS_Library_v1', JSON.stringify(data.cssLibrary)); } catch (_) {}
+                  needThemeRefresh = true;
+              }
+              if (Array.isArray(data.themeSchemes)) {
+                  try { stStore.setItem('USB_BTI_ThemeSchemes_v1', JSON.stringify(data.themeSchemes)); } catch (_) {}
+                  needThemeRefresh = true;
+              }
+              if (data.activeScheme && typeof data.activeScheme === 'object' && data.activeScheme.schemeId) {
+                  try { stStore.setItem('USB_BTI_ActiveScheme_v1', JSON.stringify(data.activeScheme)); } catch (_) {}
+                  needThemeRefresh = true;
+              }
+              if (Array.isArray(data.bgRecentUploads)) {
+                  try { stStore.setItem('ST_Theme_BG_Binder_Recent_v1', JSON.stringify(data.bgRecentUploads)); } catch (_) {}
+                  needBgRefresh = true;
+              }
+              if (data.bgConfig && typeof data.bgConfig === 'object') {
+                  try { stStore.setItem('ST_Theme_BG_Binder_Config_v1', JSON.stringify(data.bgConfig)); } catch (_) {}
+                  needBgRefresh = true;
+              }
+              if (data.mediaOriginMap && typeof data.mediaOriginMap === 'object') {
+                  try { stStore.setItem('USB_MediaSwapper_OriginMap_v1', JSON.stringify(data.mediaOriginMap)); } catch (_) {}
+                  needMediaRefresh = true;
+              }
+              if (data.mediaWebpDefault !== undefined && data.mediaWebpDefault !== null) {
+                  try { stStore.setItem('USB_MediaSwapper_WebpDefault_v1', String(data.mediaWebpDefault)); } catch (_) {}
+                  needMediaRefresh = true;
+              }
+              if (data.uiTheme === 'light' || data.uiTheme === 'dark') {
+                  try { stStore.setItem('quickCssTheme_ST', data.uiTheme); } catch (_) {}
+                  if (typeof window.parent.__USB_APPLY_UI_THEME__ === 'function') {
+                      window.parent.__USB_APPLY_UI_THEME__(data.uiTheme === 'light');
                   }
               }
 
-              finishBackupImportUI(flags);
-              if (mode === 'full') {
-                  const failTxt = failedThemes > 0 ? `；另有 ${failedThemes} 个主题保存失败（${failThemeSamples.join(' / ')}）` : '（建议刷新一次页面让酒馆原生列表完全同步）';
-                  setBackupStatus(`全量导入完成：已恢复 ${importedThumbs} 张缩略图 · ${importedBgFiles} 张背景图 · ${importedThemes} 个美化主题${failTxt}`);
-                  if (failedThemes > 0) {
-                      toastr.warning(`全量导入完成：背景图 ${importedBgFiles} 张，主题成功 ${importedThemes} / 失败 ${failedThemes}（${failThemeSamples[0] || ''}）`, '美化工作台');
-                  } else {
-                      toastr.success(`全量导入成功（${importedThumbs} 张缩略图 · ${importedBgFiles} 张背景图 · ${importedThemes} 个主题）`, '美化工作台');
-                  }
-              } else {
-                  setBackupStatus('轻量导入完成（已恢复全部配置与分组，已跳过截图与美化本体）');
-                  toastr.success('轻量导入成功（已跳过截图与美化本体）', '美化工作台');
+              if (needBgRefresh && fusedInstances.bg && typeof fusedInstances.bg.onRefresh === 'function') {
+                  fusedInstances.bg.onRefresh();
               }
-          } catch (err) {
-              setBackupStatus('导入失败：文件格式错误或已损坏');
+              if (needThemeRefresh && fusedInstances.themes && typeof fusedInstances.themes.onRefresh === 'function') {
+                  fusedInstances.themes.onRefresh();
+              }
+              if (needMediaRefresh && fusedInstances.media && typeof fusedInstances.media.onRefresh === 'function') {
+                  fusedInstances.media.onRefresh(true);
+              }
+              saveMemoData();
+              saveSettings();
+              renderMemo();
+              renderSymbolsBar();
+              renderSettingsSymbols();
+              refreshCodeTargetSelect(true);
+              parent$('#set-font-size').val(appSettings.fontSize);
+              parent$('#set-ui-font-size').val(appSettings.uiFontSize);
+              parent$('#set-icon-size').val(appSettings.iconSize);
+              parent$('#set-sym-size').val(appSettings.symSize);
+              applySizes();
+
+              setBackupStatus('轻量配置导入完成（已恢复全部设置、分组、绑定、CSS块、方案与笔记）');
+              toastr.success('配置导入成功', '美化工作台');
+          } catch (_) {
+              setBackupStatus('导入失败：文件格式错误');
               toastr.error('导入失败，文件格式错误', '美化工作台');
           } finally {
-              isBackupBusy = false;
               parent$('#st-file-input').val('');
           }
       });
