@@ -1,0 +1,7 @@
+{
+  "version": "62",
+  "ref": "main",
+  "entry": "beautify-studio.js",
+  "updatedAt": "2026-12-26",
+  "notes": "图源分页首尾跳转与全量配置（含CSS块/分组/方案）导出导入"
+}
