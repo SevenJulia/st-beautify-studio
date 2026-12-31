@@ -1,5 +1,5 @@
 /**
- * 美化工作台（真·融合一体版 · 精简回归v62轻量配置备份 + 手动轻量缩略图 v69）
+ * 美化工作台（真·融合一体版 · 脚本绑定页新增分页导航(首页/上一页/跳转/下一页/尾页) v70）
  * 入口：酒馆魔棒菜单 -> 「美化工作台」（自带悬浮球、拖拽缩放、日夜间切换）
  * 侧边栏 6 大融合页面：
  * 1. CSS（代码高亮、自动补全、快捷符号、撤回/重做/重置）
@@ -68,7 +68,7 @@
   'use strict';
 
   // ========== 常量定义 ==========
-  const STUDIO_VERSION = 'v69';
+  const STUDIO_VERSION = 'v70';
   let hasShownVersionToast = false;
   function showStudioVersionToast(force = false) {
     if (!force && hasShownVersionToast) return;
@@ -344,7 +344,7 @@
   function injectBaseStyles(force = false) {
     const parentDoc = window.parent.document;
     let styleEl = parentDoc.getElementById(STYLE_ID);
-    if (styleEl && !force && styleEl.dataset.v69 === '1') return;
+    if (styleEl && !force && styleEl.dataset.v70 === '1') return;
 
     const styles = `
 
@@ -1373,7 +1373,7 @@
       styleEl.setAttribute('data-usb-ignore', '1');
       (parentDoc.head || parentDoc.documentElement).appendChild(styleEl);
     }
-    styleEl.dataset.v69 = '1';
+    styleEl.dataset.v70 = '1';
     styleEl.textContent = styles;
   }
 
@@ -9760,8 +9760,10 @@
       }
 
       // --- 视图 3.5：美化绑定特定脚本 & 一键开关页（支持单脚本多美化自由多选绑定） ---
+      const SCRIPT_PAGE_SIZE = 10;
       let scriptSearchKeyword = '';
       let scriptFilterMode = 'all'; // all | bound_any | bound_current | unbound
+      let scriptListPage = 1;
       let openScriptThemePickerId = null;
       let scriptThemePickerSearch = '';
 
@@ -9932,7 +9934,13 @@
             return;
           }
 
-          filtered.forEach((s) => {
+          const totalPages = Math.max(1, Math.ceil(filtered.length / SCRIPT_PAGE_SIZE));
+          if (scriptListPage > totalPages) scriptListPage = totalPages;
+          if (scriptListPage < 1) scriptListPage = 1;
+          const startIdx = (scriptListPage - 1) * SCRIPT_PAGE_SIZE;
+          const pageItems = filtered.slice(startIdx, startIdx + SCRIPT_PAGE_SIZE);
+
+          pageItems.forEach((s) => {
             const boundThemes = getThemesBoundToScript(s.id);
             const isPickerOpen = openScriptThemePickerId === s.id;
             const wrap = h('div', 'usb-bti-item-wrap');
@@ -10142,6 +10150,20 @@
 
             listEl.append(wrap);
           });
+
+          if (totalPages > 1) {
+            listEl.append(
+              buildCommonPager(scriptListPage, totalPages, (target) => {
+                const n = parseInt(target, 10);
+                if (!Number.isNaN(n)) {
+                  scriptListPage = Math.max(1, Math.min(totalPages, n));
+                  renderScriptItems();
+                  const scrollArea = pane.closest('.vce-scroll-area');
+                  if (scrollArea) scrollArea.scrollTop = 0;
+                }
+              })
+            );
+          }
         };
 
         let sTimer = null;
@@ -10149,11 +10171,13 @@
           clearTimeout(sTimer);
           sTimer = stWin.setTimeout(() => {
             scriptSearchKeyword = (sInp.value || '').trim().toLowerCase();
+            scriptListPage = 1;
             renderScriptItems();
           }, 120);
         });
         fSel.addEventListener('change', () => {
           scriptFilterMode = fSel.value;
+          scriptListPage = 1;
           renderScriptItems();
         });
 
